@@ -18,6 +18,7 @@ globalThis.CEL = (() => {
   }
   addEventListener('focusout', () => setTimeout(() => dispatchEvent(new Event('resize')), 250));
   addEventListener('orientationchange', () => setTimeout(() => dispatchEvent(new Event('resize')), 350));   // el iPhone avisa antes de terminar de girar
+  globalThis.visualViewport?.addEventListener('resize', () => { if (document.activeElement?.tagName !== 'INPUT') dispatchEvent(new Event('resize')); });   // al cerrar el teclado, el iPhone solo avisa por aquí
   document.addEventListener('gesturestart', e => e.preventDefault());   // sin zoom con dos dedos
   return { si, medir };
 })();

@@ -19,6 +19,7 @@ globalThis.SONIDO = (() => {
   function carga(src) {
     if (!listo()) return Promise.reject(new Error('sin audio')); let p = cintas.get(src); cintas.delete(src);
     p ??= fetch(src).then(r => { if (!r.ok) throw new Error(src); return r.arrayBuffer(); }).then(b => ctx.decodeAudioData(b)); p.catch(() => cintas.delete(src)); cintas.set(src, p);
+    const cs = [...cintas.keys()].filter(k => k.includes('musica-')); if (cs.length > 2) cintas.delete(cs[0]);   // una canción abierta pesa hasta 17 MB: solo las dos últimas
     if (cintas.size > 10) cintas.delete(cintas.keys().next().value); return p;
   }
   /** Se maneja igual que un Audio, pero suena por el mismo aparato que los efectos. */

@@ -145,7 +145,7 @@
     const lleno = s.avisos.reduce((t, a) => t + 1 + Math.ceil(a.t.length / 44), s.moda.length) > 9;   // día con muchas noticias: se quedan las importantes
     return `${fondo('lejos')}${hud()}
     <div class="manana ${CEL.si && U.per ? 've-per' : ''}">
-      <aside class="periodico">
+      ${CEL.si ? '<div class="per-caja">' : ''}<aside class="periodico">
         <div class="tit-p"><b>El Tlacuache</b><span>${D.REGLAS.diasSemana[M.diaSemana()]}, día ${s.dia}</span></div>
         <h2>${n.t}</h2><p>${n.b}</p>
         ${s.moda.length ? `<div class="mercado">${s.moda.map(m => `<div>${m.mult > 1 ? 'Sube' : 'Baja'} <b>${D.CATS[m.cat]}</b> <span class="${m.mult > 1 ? 'sube' : 'baja'}">${m.mult > 1 ? '+' : '−'}${Math.round(Math.abs(m.mult - 1) * 100)} %</span><em>${m.hasta - s.dia > 0 ? `hasta el día ${m.hasta}` : 'solo hoy'}</em></div>`).join('')}</div>` : ''}
@@ -155,9 +155,9 @@
         ${s.dia === 1 ? `<div class="consejo">${P.cabeza('abuela', 0, 'feliz')}<p><b>Doña Chelo</b> Aquí te preparas antes de abrir, mijo. Hoy no hay mucho que hacer: levanta la cortina y a ver si sacaste el colmillo de tu abuelo.</p></div>`
         : m ? `<button class="meta-p" data-a="capitulo">${colmillo('', s.fragmentos.length)}<span><b>Lo que sigue</b>${m[0]}</span></button>` : ''}
         ${boton('abrir', 'Levantar la cortina', { cls: 'pri gordo' })}
-      </aside>
+      </aside>${CEL.si ? '</div>' : ''}
       <section class="libro">
-        <nav>${CEL.si ? `<button class="tab t-per ${U.per ? 'on' : ''}" data-a="periodico"><u></u><span>Hoy</span></button>` : ''}${UB.tabs().map(([k, n, nuevo]) => `<button class="tab ${U.tab === k && !(CEL.si && U.per) ? 'on' : ''}" data-a="tab" data-x="${k}" ${U.tab === k ? 'aria-current="true"' : ''}><img src="arte/mueble/u-${k}.webp" alt=""><span>${n}</span>${nuevo ? '<i></i>' : ''}</button>`).join('')}${CEL.si ? boton('abrir', 'Abrir', { cls: 'pri abre' }) : ''}</nav>
+        <nav>${CEL.si ? `<button class="tab t-per ${U.per ? 'on' : ''}" data-a="periodico" ${U.per ? 'aria-current="true"' : ''}><u></u><span>Hoy</span></button>` : ''}${UB.tabs().map(([k, n, nuevo]) => `<button class="tab ${U.tab === k && !(CEL.si && U.per) ? 'on' : ''}" data-a="tab" data-x="${k}" ${U.tab === k && !(CEL.si && U.per) ? 'aria-current="true"' : ''}><img src="arte/mueble/u-${k}.webp" alt=""><span>${n}</span>${nuevo ? '<i></i>' : ''}</button>`).join('')}${CEL.si ? boton('abrir', 'Abrir', { cls: 'pri abre' }) : ''}</nav>
         <div class="hoja h-${U.tab} en-${UB.rincon()}" id="hoja">${hoja}</div>
       </section>
     </div>
