@@ -11,14 +11,14 @@
   const q = s => $e.querySelector(s);
   const minus = t => t[0].toLowerCase() + t.slice(1);
 
-  const U = { modo: 'titulo', tab: 'almacen', sel: null, oferta: 0, saludo: '', frase: '', gesto: '', animo: 'normal', ido: false, res: null, ranura: 1, lote: [], ventaSub: null, menu: false, vitrina: false, loc: null, est: null, lam: null, pag: null, ganado: null, cine: '', habla: false, seguro: '', fin: '', dicho: null, poner: null, vol: null, epi: false };
+  const U = { modo: 'titulo', tab: 'almacen', sel: null, oferta: 0, saludo: '', frase: '', gesto: '', animo: 'normal', ido: false, res: null, ranura: 1, lote: [], dijo: '', menu: false, vitrina: false, loc: null, est: null, lam: null, pag: null, ganado: null, cine: '', habla: false, seguro: '', fin: '', dicho: null, poner: null, vol: null, epi: false };
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let reloj = null, visto = 0;
 
   /* ---------- guardado ---------- */
   const llave = n => `colmillo-${n}`;
   /** Lee una partida guardada; si viene dañada, cuenta como espacio vacío en vez de tumbar la portada. */
-  const leer = n => { try { const s = JSON.parse(localStorage.getItem(llave(n))); return s && D.TIENDAS[s.tienda] && D.DIFICULTADES[s.dif] && Number.isFinite(s.efectivo) && s.dia >= 1 && Array.isArray(s.inv) ? s : null; } catch { return null; } };
+  const leer = n => { try { const s = JSON.parse(localStorage.getItem(llave(n))); return s && M.localDe(s) && D.DIFICULTADES[s.dif] && Number.isFinite(s.efectivo) && s.dia >= 1 && Array.isArray(s.inv) ? s : null; } catch { return null; } };
   function guardar() { try { localStorage.setItem(llave(U.ranura), JSON.stringify(S())); } catch { avisar('No se pudo guardar la partida en este navegador.', 'mal'); } }
   try { const a = JSON.parse(localStorage.getItem('colmillo-ajustes')); for (const k in A.aj) if (a && typeof a[k] === typeof A.aj[k]) A.aj[k] = k === 'volumen' ? M.limitar(a[k], 0, 1) : a[k]; } catch { /* sin ajustes */ }
 
@@ -81,7 +81,7 @@
       <div class="placa fecha ${corre && R.ultimoDia - s.dia < 15 ? 'urge' : ''}"><b>${R.diasSemana[M.diaSemana()]}</b><span>Día ${s.dia}${corre ? ` de ${R.ultimoDia}` : ''}, semana ${M.semana()}</span></div>
       <div class="placa caja"><span>En caja</span><b id="caja">${$(visto = s.efectivo)}</b></div>
       <div class="placa ${s.efectivo < f.total ? 'alerta' : ''}"><span>${dias === 1 ? 'Hoy se paga' : `Pago en ${dias} días`}</span><b>${$(f.total)}</b></div>
-      ${U.modo === 'dia' ? `<div class="placa"><span>Cliente</span><b>${M.limitar(s.hoy.idx, 1, s.hoy.total)} de ${s.hoy.total}</b></div>${s.bar.riv.jug && !B.socios() ? `<div class="placa duelo" title="Tratos de esta semana: los tuyos y los de Renata"><span>Contra Renata</span><b>${s.bar.riv.yo + (s.hoy.tratos || 0)} a ${s.bar.riv.ella}</b></div>` : ''}` : ''}
+      ${U.modo === 'dia' ? `<div class="placa"><span>Cliente</span><b>${M.limitar(s.hoy.idx, 1, s.hoy.total)} de ${s.hoy.total}</b></div>${s.bar.riv.jug && !B.socios() && !M.enReino() ? `<div class="placa duelo" title="Tratos de esta semana: los tuyos y los de Renata"><span>Contra Renata</span><b>${s.bar.riv.yo + (s.hoy.tratos || 0)} a ${s.bar.riv.ella}</b></div>` : ''}` : ''}
       <div class="hueco"></div>
       <div class="placa meta"><span>Patrimonio: ${c$(p)}</span><i class="barra"><i style="width:${k * 100}%"></i></i><em>El barrio vale ${c$(R.meta)}</em></div>
       <div class="placa rep"><span>${M.reputacion()}</span><i class="aguja"><i style="left:${(s.rep + 100) / 2}%"></i></i><em>Reputación</em></div>
@@ -90,11 +90,11 @@
     </header>`;
   }
   /** El fondo vive aparte y solo se redibuja cuando cambia, para no cortar sus animaciones.
-      cual: 'local' (el tuyo, con tus adornos), 'tienda/N', 'lugar/plaza', 'portada' o 'mictlan'. */
+      cual: 'local' (el tuyo, con tus adornos), 'tienda/<dibujo>', 'lugar/plaza', 'portada' o 'mictlan'. */
   let clave = '';
   function fondo(cls = '', cual = 'local') {
-    const s = S(), u = s?.bar?.deco.usa, k = cual === 'local' ? `local/${s ? s.tienda : 0}/${u ? Object.values(u).join() : ''}` : cual;
-    if (k !== clave) { const [que, n] = k.split('/'); $f.innerHTML = que === 'portada' ? L.portada() : que === 'mictlan' ? L.mictlan() : que === 'lugar' ? L.lugar(n) : L.tienda(+n) + (que === 'local' && u ? L.adornos(u) : ''); clave = k; }
+    const s = S(), u = s?.bar?.deco.usa, k = cual === 'local' ? `local/${s ? M.tienda().arte : 0}/${u ? Object.values(u).join() : ''}` : cual;
+    if (k !== clave) { const [que, n] = k.split('/'); $f.innerHTML = que === 'portada' ? L.portada() : que === 'mictlan' ? L.mictlan() : que === 'lugar' ? L.lugar(n) : L.tienda(n) + (que === 'local' && u ? L.adornos(u) : ''); clave = k; }
     $f.className = cls; return '';
   }
 
@@ -104,7 +104,7 @@
     return `${fondo('', 'portada')}
     <div class="titulo">
       <div class="letrero"><h1 data-t="Con Colmillo">Con Colmillo</h1>${colmillo('grande')}<p>Compra barato, vende caro y no le tiembles ni a la Muerte.</p></div>
-      <div class="ranuras">${r.map(({ n, s }) => s ? `<div class="ranura llena"><button data-a="cargar" data-x="${n}"><b>${esc(s.nombre)}</b><span>Día ${s.dia}, ${D.TIENDAS[s.tienda].n}</span><span>${$(s.efectivo)} en caja, ${D.DIFICULTADES[s.dif].n.toLowerCase()}</span></button><button class="borrar" data-a="borrar" data-x="${n}" title="Borrar partida">${U.borrar === n ? '¿Seguro?' : 'Borrar'}</button></div>`
+      <div class="ranuras">${r.map(({ n, s }) => s ? `<div class="ranura llena"><button data-a="cargar" data-x="${n}"><b>${esc(s.nombre)}</b><span>Día ${s.dia}, ${M.localDe(s).n}</span><span>${$(s.efectivo)} en caja, ${D.DIFICULTADES[s.dif].n.toLowerCase()}</span></button><button class="borrar" data-a="borrar" data-x="${n}" title="Borrar partida">${U.borrar === n ? '¿Seguro?' : 'Borrar'}</button></div>`
         : `<div class="ranura"><button data-a="crear" data-x="${n}"><b>Partida nueva</b><span>Espacio ${n} vacío</span></button></div>`).join('')}</div>
     </div>
     ${U.crear ? `<div class="velo"><form class="papel crear" data-f="nueva"><h2>Tu abuelo te dejó el changarro</h2><p>Un puesto de lámina, dos chácharas, un gato que no obedece y una deuda que vence el día ${D.REGLAS.ultimoDia}. No es con el banco.</p>
@@ -117,9 +117,9 @@
   function pLamina() {
     const { id, n } = U.lam, l = H.LAMINAS[id], [donde, gente, texto] = l.hojas[n], ultima = n === l.hojas.length - 1;
     return `${fondo('teatro', donde)}<div class="cine"></div>
-    <div class="tablado">${gente.map(([quien, ges, x, k], i) => P.svg(quien, 0, ges, 'lam-fig', `left:${x - 270 * k}px;top:${580 - 577 * k}px;width:${540 * k}px;height:${600 * k}px;animation-delay:${.15 + i * .28}s, ${.8 + i * .28}s`)).join('')}</div>
+    <div class="tablado">${gente.map(([quien, ges, x, k], i) => quien === 'michi' ? `<div class="lam-fig lam-gato" style="left:${x - 270 * k}px;width:${540 * k}px;animation-delay:.6s"><div class="cu">${L.gato(0, false)}</div></div>` : P.svg(quien, 0, ges, 'lam-fig', `left:${x - 270 * k}px;top:${580 - 577 * k}px;width:${540 * k}px;height:${600 * k}px;animation-delay:${.15 + i * .28}s, ${.8 + i * .28}s`)).join('')}</div>
     ${n === 0 ? `<div class="capitulo ${l.n ? '' : 'solo'}">${l.n ? `<span>${l.n}</span>` : ''}<h1>${l.t}</h1></div>` : ''}
-    <div class="cartucho"><p>${texto}</p><div class="cart-b">${l.hojas.length > 1 ? `<span class="puntos" aria-label="Hoja ${n + 1} de ${l.hojas.length}">${l.hojas.map((_, i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>` : ''}${boton('hoja', ultima ? 'Empezar' : 'Seguir', { cls: 'pri' })}${boton('saltar', 'Saltar', { cls: 'sec chico' })}</div></div>`;
+    <div class="cartucho"><p>${typeof texto === 'function' ? texto() : texto}</p><div class="cart-b">${l.hojas.length > 1 ? `<span class="puntos" aria-label="Hoja ${n + 1} de ${l.hojas.length}">${l.hojas.map((_, i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>` : ''}${boton('hoja', ultima ? l.b || 'Empezar' : 'Seguir', { cls: 'pri' })}${boton('saltar', 'Saltar', { cls: 'sec chico' })}</div></div>`;
   }
   /** Cuenta el capítulo pendiente. Regresa false si no hay ninguno. */
   function cuento() {
@@ -132,7 +132,7 @@
   const ventaja = t => `<div class="ventaja">${colmillo()}<p><b>${t.v}</b>Aquí ${t.vd}.</p></div>`;
   function pEstreno() {
     const a = D.TIENDAS[U.est.de], b = D.TIENDAS[U.est.a];
-    return `${fondo('')}<div class="tablado">${L.gato(U.est.a, false)}</div><div class="cortina"></div>
+    return `${fondo('')}<div class="tablado">${L.gato(b.arte, false)}</div><div class="cortina"></div>
     <div class="anuncio"><span>¡Estrenas local!</span><h1>${b.n}</h1><p>${b.zona}</p></div>
     <div class="estreno"><p class="lema">${b.lema}</p>${ventaja(b)}
       <div class="tabla">${cambios(a, b).map(([n, x, y]) => `<div><span>${n}</span><em>${x}</em><b>${y}</b></div>`).join('')}</div>
@@ -142,7 +142,7 @@
   /* ---------- mañana ---------- */
   function pManana() {
     const s = S(), n = s.noticia, hoja = T[U.tab](), m = !s.hist.resuelto && !s.infinito && H.metas().find(x => !x[1]);
-    const lleno = s.avisos.reduce((t, a) => t + 1 + Math.ceil(a.t.length / 44), s.moda.length) > 9;   // día con muchas noticias: se quedan las importantes
+    const lleno = CEL.si && s.avisos.reduce((t, a) => t + 1 + Math.ceil(a.t.length / 44), s.moda.length + (M.ventaja('canal') ? 3 : 0)) > 9;   // en el celular, los días con muchas noticias se quedan las importantes; en la compu lo decide «pintar», midiendo
     return `${fondo('lejos')}${hud()}
     <div class="manana ${CEL.si && U.per ? 've-per' : ''}">
       ${CEL.si ? '<div class="per-caja">' : ''}<aside class="periodico">
@@ -154,6 +154,7 @@
         ${n.chica[2] && !lleno ? `<figure class="foto">${P.cabeza(n.chica[2], 0, n.chica[3] || 'normal')}</figure>` : ''}
         ${s.dia === 1 ? `<div class="consejo">${P.cabeza('abuela', 0, 'feliz')}<p><b>Doña Chelo</b> Aquí te preparas antes de abrir, mijo. Hoy no hay mucho que hacer: levanta la cortina y a ver si sacaste el colmillo de tu abuelo.</p></div>`
         : m ? `<button class="meta-p" data-a="capitulo">${colmillo('', s.fragmentos.length)}<span><b>Lo que sigue</b>${m[0]}</span></button>` : ''}
+        ${M.ventaja('canal') ? `<div class="canales"><b>${M.estoy('canal') ? 'Hoy amarras la trajinera donde…' : 'Hoy te pones donde…'}</b><span>${Object.entries(D.CANALES).map(([k, c]) => `<button data-a="canal" data-x="${k}" class="btn ${s.hist.canal === k ? 'pri' : 'sec'}" title="${c.d}" aria-pressed="${s.hist.canal === k}">${c.n}</button>`).join('')}</span><em>${D.CANALES[s.hist.canal]?.d || 'Escoge uno: cambia quién llega.'}</em></div>` : ''}
         ${boton('abrir', 'Levantar la cortina', { cls: 'pri gordo' })}
       </aside>${CEL.si ? '</div>' : ''}
       <section class="libro">
@@ -161,7 +162,7 @@
         <div class="hoja h-${U.tab} en-${UB.rincon()}" id="hoja">${hoja}</div>
       </section>
     </div>
-    ${U.seguro === 'bajar' ? pConfirma() : ''}`;
+    ${U.seguro === 'bajar' ? pConfirma() : U.seguro === 'subasta' ? pOlvido() : ''}${U.tab === 'subasta' ? consejoSub() : ''}`;
   }
 
   function etiquetaInv(it) {
@@ -174,6 +175,52 @@
   }
   const celda = (it, a = 'sel', on = false) => `<button class="celda ${on ? 'on' : ''}" data-a="${a}" data-x="${it.id}" style="--r:${tono(it)}" title="${esc(M.nombreObjeto(it))}, ${rareza(it).toLowerCase()}">${O.pieza(it)}<span>${c$(M.estimar(it).centro)}</span>${etiquetaInv(it)}</button>`;
 
+  /** Lo que se le nota a cada quien en una subasta: letrero, color y gesto. */
+  const CARITA = { todo: ['Va con todo', 'si', 'feliz'], duda: ['Ya lo duda', 'casi', 'piensa'], nada: ['Cara de palo', 'no', 'normal'], tope: ['Se rajó', 'ya', 'enojo'], susto: ['¡Se espantó!', 'ya', 'enojo'], harto: ['Se hartó', 'ya', 'enojo'], pirata: ['¡Es pirata!', 'ya', 'enojo'], nolate: ['No le late', 'ya', 'normal'] };
+  function postor(u, r, fin) {
+    const venta = u.tipo === 'venta', gana = u.lider === r.nombre, k = M.seLeNota(r), x = !U.enSubasta && !u.n && !fin && M.seVe(r);
+    const [t, c, g] = fin && gana ? ['¡Se la llevó!', 'si', 'feliz'] : fin && !r.fuera ? ['Ni modo', 'ya', 'enojo'] : !U.enSubasta && !u.n && !fin ? [x === 'coleccionista' ? 'Colecciona' : x ? D.RASGOS[x].n : '¿?', 'no', 'normal'] : venta && k === 'todo' ? ['¡La quiere!', 'si', 'feliz'] : venta && !fin && k === 'tope' ? ['Mirando', 'no', 'normal'] : CARITA[k];
+    return `<div class="${gana ? 'on' : ''} s-${c}">${P.cabeza(r.cara, 0, g)}<span>${r.nombre}</span><u>${t}</u></div>`;
+  }
+  /** Una subasta corriendo: a la izquierda lo que se vende; a la derecha quién la quiere, en cuánto va y qué puedes hacer. */
+  function enVivo(u) {
+    const s = S(), venta = u.tipo === 'venta', alm = u.tipo === 'almacen', it = venta ? M.enVenta() || u.out.at(-1).item : u.items[0], tuya = u.lider === 'tu', fin = u.estado !== 'abierta', r = venta && fin && u.out.at(-1), com = M.comision();
+    const cuenta = ['¿Quién da más?', 'A la una…', 'A las dos…'][Math.min(2, u.silencio)], cab = M.espacio(), apretado = cab >= (u.items?.length || 0) ? '' : `<small>${cab > 0 ? `Te caben ${cab} de ${u.items.length}: lo demás se remata` : 'Tu bodega está llena: lo que ganes se remata'}</small>`;
+    const estrella = r ? r.queda ? ['Nadie se la llevó', $(u.precio), 'Regresa a tu bodega'] : ['Se vendió en', $(r.bruto), `Se la llevó ${esc(r.quien)}`]
+      : [u.lider ? fin ? 'Se vendió en' : tuya ? 'Vas ganando con' : `${esc(u.lider)} ofrece` : 'Precio de salida', $(u.precio), fin ? '' : U.enSubasta ? U.dijo || cuenta : u.n ? 'La dejaste a medias' : 'Aún no empieza'];
+    const gana = Math.round(u.precio * (1 - com)) - (it.costo || 0), paso = M.sube();
+    const abajo = venta ? fin ? `<p class="fin-sub">${r.queda ? U.dijo || { retirada: 'La guardaste para después.' }[u.estado] || 'Nadie alzó la mano.' : `${com ? 'Ya sin la comisión, ' : ''}${r.ganancia >= 0 ? com ? 'ganaste' : 'Ganaste' : com ? 'perdiste' : 'Perdiste'} ${$(Math.abs(r.ganancia))}.`}</p>${boton('siguePieza', u.i + 1 < u.cola.length ? 'Siguiente pieza' : 'Ver cómo te fue', { cls: 'pri' })}`
+        : U.enSubasta ? `<div class="fila tres">${boton('vendida', `¡Vendida!${u.lider ? `<small>${gana >= 0 ? 'Ganas' : 'Pierdes'} ${$(Math.abs(gana))}</small>` : ''}`, { cls: 'pri', off: !u.lider, por: u.lider ? '' : 'Nadie ha ofrecido' })}${boton('pideMas', `Pedir ${$(M.pedido())}<small>Se te pueden ir</small>`, { off: !u.lider })}${boton('retira', 'Retirar', { cls: 'sec' })}</div>`
+        : boton('empezarSubasta', 'Seguir la subasta', { cls: 'pri' })
+      : fin ? `<p class="fin-sub">${tuya ? '¡Es tuyo! Ya está en tu bodega.' : u.lider ? `Se lo llevó ${esc(u.lider)}.` : 'Nadie pujó.'}</p>${U.perdidos?.length ? `<p class="fin-sub">No cupo todo. Remataste: ${U.perdidos.map(p => `${esc(p.n)} (${$(p.v)})`).join(', ')}.</p>` : ''}`
+        : U.enSubasta ? `<div class="fila">${[[1, `Subir a ${$(paso)}`], [D.REGLAS.salto, `Saltar a ${$(M.sube(D.REGLAS.salto))}<small>Espanta a los que dudan</small>`]].map(([k, t]) => { const caro = M.sube(k) > s.efectivo; return boton('pujar', caro && !tuya ? t.split('<')[0] : t, { x: k, cls: k === 1 ? 'pri' : '', off: tuya || caro, por: !tuya && caro ? 'No te alcanza' : '' }); }).join('')}</div>`
+        : boton('empezarSubasta', `${u.n ? 'Seguir en la subasta' : 'Entrar a la subasta'}${paso > s.efectivo && !tuya ? '' : apretado}`, { cls: 'pri', off: !tuya && paso > s.efectivo, por: `La primera puja es de ${$(paso)} y traes ${$(s.efectivo)}` });
+    return `<h2>${venta ? `Tu pieza, en subasta${u.cola.length > 1 ? ` <small>${u.i + 1} de ${u.cola.length}</small>` : ''}` : alm ? `Bodega abandonada <small>${u.items.length} objetos, a ciegas</small>` : 'Subasta de una pieza'}</h2>
+      <div class="sub ${venta ? 'vende' : ''}"><div class="sub-izq">${alm ? `<div class="bultos b${u.items.length}">${u.items.map((i, k) => `<div class="bulto ${fin ? 'ver' : ''}" style="--r:${tono(i)}">${O.pieza(i)}<span>${fin ? esc(M.nombreObjeto(i)) : k < 2 ? D.ESTADOS[i.estado].n : '¿?'}</span></div>`).join('')}</div>${fin ? '' : '<p>Solo ves siluetas y el estado de dos piezas. Puede haber falsos.</p>'}` : fichaObjeto(it, venta)}</div>
+      <div class="sub-der"><div class="rivales">${u.rivales.map(x => postor(u, x, fin)).join('')}${venta ? '' : `<div class="${tuya ? 'on' : ''}">${colmillo()}<span>Tú</span></div>`}</div>
+        <div class="puja"><span>${estrella[0]}</span><b>${estrella[1]}</b><em>${estrella[2]}</em></div>
+        ${abajo}</div></div>`;
+  }
+  const comoTeFue = (out, com) => `<h2>${out.some(r => !r.queda) ? '¡Se va, se va, se fue!' : 'Nadie se animó'}</h2><div class="resub" style="--n:${out.length}">${out.map(r => `<div>${O.pieza(r.item, '', true)}<b>${esc(M.nombreObjeto(r.item))}</b>${r.queda ? '<span>No se vendió</span><span>Sigue en tu bodega</span>' : `<span>Se vendió en ${$(r.bruto)}</span><span class="${r.ganancia >= 0 ? 'sube' : 'baja'}">${r.ganancia >= 0 ? 'Ganaste' : 'Perdiste'} ${$(Math.abs(r.ganancia))}${com ? ' tras la comisión' : ''}</span>`}</div>`).join('')}</div>`;
+  /** La primera vez, Doña Chelo explica cómo se juega. Mientras habla, la subasta espera. */
+  function consejoSub() {
+    const s = S(), u = s?.subasta; if (!U.enSubasta || U.modo !== 'manana' || u?.estado !== 'abierta') return '';
+    const v = u.tipo === 'venta', k = v ? 't_vende' : 't_puja'; if (s.enc.f[k]) return '';
+    return chelo(k, v ? 'Aquí mandas tú, mijo: le cierras al que va ganando o le pides más. Nomás no le jales de más al que ya lo duda, que se te va.' : 'Fíjate en las caras, mijo. Al que ya lo duda lo espantas con un buen salto. Al que va con todo no le saltes, que se pica.', true);
+  }
+  /** La subasta que se te está pasando: ni te has asomado, o la dejaste a medias. */
+  function olvido() {
+    M.sigueAhi(); const s = S(), u = s.subasta; if (!u || u.hecha) return '';
+    const v = u.tipo === 'venta', puede = v ? !!u.cola || M.libres().length : u.lider === 'tu' || M.sube() <= s.efectivo;
+    return !puede ? '' : (v ? u.cola : u.n) ? 'medias' : u.vista ? '' : u.tipo;
+  }
+  function pOlvido() {
+    const u = S().subasta, k = olvido(); if (!k) return '';
+    return `<div class="velo"><div class="papel confirma"><h2>${k === 'medias' ? 'Dejaste la subasta a medias' : 'Hoy hay subasta'}</h2><p>${k === 'medias' ? 'Si abres la tienda, ya no puedes volver.' : k === 'venta' ? `Vinieron ${u.caras.length} compradores y puedes venderles hasta tres piezas. Si abres la tienda, se van.` : `${k === 'normal' ? `Se vende: ${esc(M.nombreObjeto(u.items[0]))}` : `Se remata una bodega con ${u.items.length} objetos`}. Sale en ${$(u.precio)}. Si abres la tienda, te la pierdes.`}</p><div class="fila">${boton('abrir', 'Abrir de todos modos', { x: 'si', cls: 'sec' })}${boton('irSubasta', 'Ir a la subasta', { cls: 'pri' })}</div></div></div>`;
+  }
+
+  /** En el celular no caben 17 numeritos para el dedo: la libreta se hojea para atrás y para adelante. */
+  const pasa = (l, p) => { const i = l.indexOf(p), b = (x, t) => x ? `<button data-a="pagina" data-x="${x.id}" title="${t}"><i></i></button>` : '<span></span>'; return p ? `<nav>${b(l[i - 1], 'Hoja anterior')}<em>Hoja ${H.PAGINAS.indexOf(p) + 1} de ${H.PAGINAS.length}</em>${b(l[i + 1], 'Hoja siguiente')}</nav>` : ''; };
   const T = {
     diario: () => UB.hojas.diario(T.capitulo), encargos: () => UB.hojas.encargos(), vitrina: () => UB.hojas.vitrina(), enfrente: () => UB.hojas.enfrente(), local: () => UB.hojas.local(T.locales, T.casa), catalogo: () => UB.hojas.catalogo(T.cartas, T.logros),
     /* el diario del abuelo: en qué va la historia, quién te debe un favor y sus hojas sueltas */
@@ -188,10 +235,10 @@
           <div class="plazo ${faltan < 15 ? 'urge' : ''}"><b>${faltan}</b><span>${faltan === 1 ? 'día' : 'días'} para que la Muerte cobre el pagaré</span></div>`}
         <h3>Quién te debe un favor</h3>
         <div class="testigos">${fav.map(x => `<span title="${esc(GE.P[x].n)}">${P.cabeza(x)}<em>${esc(GE.P[x].n.replace(/^(Un|La|El) /, ''))}</em></span>`).join('')}${fav.length < 7 ? '<span class="nadie"></span>'.repeat(7 - fav.length) : ''}</div>
-        ${fav.length ? '' : `<p class="pie">${M.fama().i < 1 ? 'Cuando agarres fama van a empezar a caer visitas de otro mundo. Trátalas bien.' : 'Ya te conocen en el más allá. Si alguien raro toca la puerta, quédate en paz con él.'}</p>`}
+        ${fav.length ? '' : `<p class="pie">${!s.enc.vistos.anselmo2 ? 'En el barrio espantan, pero con educación. Si entra alguien raro y el gato se esconde, trátalo bien.' : 'Si un dios se asoma, quédate en paz con él. A la hora de la hora son tus testigos.'}</p>`}
         ${H.puedeBajar() ? boton('preguntaBajar', 'Bajar al Mictlán', { cls: 'pri gordo' }) : ''}
       </div>
-      <div class="libreta">${p ? `<h2>${p.t}</h2><p>${esc(typeof p.x === 'function' ? p.x() : p.x)}</p>` : ''}<nav>${H.PAGINAS.map((x, i) => h.pag.includes(x.id) ? `<button data-a="pagina" data-x="${x.id}" class="${x === p ? 'on' : ''}" title="${esc(x.t)}">${i + 1}</button>` : `<span title="Todavía no aparece">${i + 1}</span>`).join('')}</nav></div></div>`;
+      <div class="libreta">${p ? `<h2>${p.t}</h2><p>${esc(typeof p.x === 'function' ? p.x() : p.x)}</p>` : ''}${CEL.si ? pasa(hojas, p) : `<nav>${H.PAGINAS.map((x, i) => h.pag.includes(x.id) ? `<button data-a="pagina" data-x="${x.id}" class="${x === p ? 'on' : ''}" title="${esc(x.t)}">${i + 1}</button>` : `<span title="Todavía no aparece">${i + 1}</span>`).join('')}</nav>`}</div></div>`;
     },
     almacen(solo) {
       const s = S(), it = M.buscar(U.sel) || s.inv[0]; if (it) U.sel = it.id;
@@ -209,7 +256,7 @@
     },
     habilidades() {
       const s = S(), f = M.fama();
-      return `<div class="cab-m"><h2>Mañas del oficio <small>Tu fama: ${f.n}${f.sig ? `, te falta${f.sig - f.puntos === 1 ? ' 1 punto' : `n ${f.sig - f.puntos} puntos`} para subir` : ''}</small></h2><p>${s.habHoy ? 'Ya practicaste hoy. Mañana puedes subir otra.' : 'Puedes subir una cada mañana. Con más fama llega gente más picuda, y hasta la que ya no es de este mundo.'} Los colmillos turquesa los suman tu gente y tus objetos de la suerte.</p></div>
+      return `<div class="cab-m"><h2>Mañas del oficio <small>Tu fama: ${f.n}${f.sig ? `, te falta${f.sig - f.puntos === 1 ? ' 1 punto' : `n ${f.sig - f.puntos} puntos`} para subir` : ''}</small></h2><p>${CEL.si ? `${s.habHoy ? 'Ya practicaste hoy' : 'Sube una por mañana'}. Los turquesa los suma tu gente.` : `${s.habHoy ? 'Ya practicaste hoy. Mañana puedes subir otra.' : 'Puedes subir una cada mañana. Con más fama llega gente más picuda y el banco te presta más.'} Los colmillos turquesa los suman tu gente y tus objetos de la suerte.`}</p></div>
       <div class="habs">${Object.entries(D.HABILIDADES).map(([k, h]) => { const c = M.costoHab(k), b = M.bono(k); return `<div class="hab"><img src="arte/mueble/m-${k}.webp" alt=""><div><b>${h.n}</b><span>${h.d}</span></div>
         <div class="nivel" aria-label="Nivel ${s.hab[k]}${b ? ` más ${b} de ayuda` : ''}">${Array.from({ length: 12 }, (_, i) => `<i class="${i < s.hab[k] ? 'on' : i < s.hab[k] + b ? 'bono' : i >= 9 ? 'extra' : ''}"></i>`).join('')}</div>
         ${c == null ? '<em>Al máximo</em>' : boton('hab', `Practicar (${$(c)})`, { x: k, cls: 'chico', off: s.habHoy || s.efectivo < c, por: s.habHoy ? 'Mañana' : s.efectivo < c ? 'No te alcanza' : '' })}</div>`; }).join('')}</div>`;
@@ -221,24 +268,21 @@
       return `<div class="equipo"><h2>Tu banda <small>${s.emp.length} de ${max}</small></h2><div class="rollo">${s.emp.map(e => f(e, true)).join('')}${caben > 0 ? `<div class="emp mio libre"><span class="cabeza"></span><div><b>${caben === 1 ? 'Cabe uno más' : `Caben ${caben} más`}</b>${s.emp.length ? '' : '<p>Andas de llanero solitario. Un maistro mil usos barato suele pagarse solo.</p>'}</div></div>` : ''}</div></div>
       <div class="chamba"><h2>Buscan chamba <small>Cada lunes cae gente nueva</small></h2><div class="rollo">${s.candidatos.length ? s.candidatos.map(e => f(e, false)).join('') : '<p class="nota-c">Ya contrataste a todos los de esta semana.</p>'}</div></div>`;
     },
+    /* la subasta: comprar una pieza o una bodega a ciegas y, los sábados, vender lo tuyo pieza por pieza */
     subasta() {
-      const s = S(), u = s.subasta, com = Math.round(M.comision() * 100);
-      if (!u) return `<div class="letrero-s"><h2>Hoy no hay subasta</h2><p>${s.dia < 4 ? 'Empiezan a invitarte a partir del día 4.' : 'Algunas mañanas hay subastas de objetos o de almacenes. Los sábados puedes vender tus piezas.'}</p></div>`;
-      if (u.tipo === 'venta') {
-        if (U.ventaSub) return `<h2>¡Se va, se va, se fue!</h2><div class="resub">${U.ventaSub.map(r => `<div>${O.pieza(r.item, '', true)}<b>${esc(M.nombreObjeto(r.item))}</b><span>Se vendió en ${$(r.bruto)}</span><span class="${r.ganancia >= 0 ? 'sube' : 'baja'}">${r.ganancia >= 0 ? 'Ganaste' : 'Perdiste'} ${$(Math.abs(r.ganancia))}${com ? ' tras la comisión' : ''}</span></div>`).join('')}</div>`;
-        if (u.hecha) return '<div class="letrero-s"><h2>La subasta de hoy ya terminó</h2><p>El próximo sábado hay otra.</p></div>';
-        const l = M.libres(); U.lote = U.lote.filter(id => l.some(i => i.id === id));   // si ya le diste otro uso a una pieza, deja de estar elegida
-        return `<h2>Subasta de venta <small>Elige hasta 3 piezas</small></h2><p>El precio depende de quién llegue: puede salir muy bien o muy mal. ${com ? `La casa cobra ${com} %.` : 'Es en tu local, así que no pagas comisión.'}</p>${l.length ? `<div class="rejilla ancha rollo">${l.map(i => celda(i, 'lote', U.lote.includes(i.id))).join('')}</div>${boton('venderLote', U.lote.length ? `Subastar ${U.lote.length} ${U.lote.length === 1 ? 'pieza' : 'piezas'}` : 'Elige una pieza', { cls: 'pri', off: !U.lote.length })}` : '<p>No tienes piezas libres para vender.</p>'}`;
-      }
-      const alm = u.tipo === 'almacen', fin = u.estado === 'cerrada', it = u.items[0], inc = M.incremento();
-      const tuya = u.lider === 'tu';
-      return `<h2>${alm ? `Bodega abandonada <small>${u.items.length} objetos, a ciegas</small>` : 'Subasta de una pieza'}</h2>
-      <div class="sub"><div class="sub-izq">${alm ? `<div class="bultos">${u.items.map((i, k) => `<div class="bulto ${fin ? 'ver' : ''}" style="--r:${tono(i)}">${O.pieza(i)}<span>${fin ? esc(M.nombreObjeto(i)) : k < 2 ? D.ESTADOS[i.estado].n : '¿?'}</span></div>`).join('')}</div>${fin ? '' : '<p>Solo ves siluetas y el estado de dos piezas. Puede haber falsos.</p>'}` : fichaObjeto(it)}</div>
-      <div class="sub-der"><div class="rivales">${u.rivales.map(r => `<div class="${u.lider === r.nombre ? 'on' : ''}">${P.cabeza(r.cara, 0, u.lider === r.nombre ? 'feliz' : fin && tuya ? 'enojo' : 'normal')}<span>${r.nombre}</span></div>`).join('')}<div class="${tuya ? 'on' : ''}">${colmillo()}<span>Tú</span></div></div>
-        <div class="puja"><span>${u.lider ? (tuya ? 'Vas ganando con' : `${u.lider} ofrece`) : 'Precio de salida'}</span><b>${$(u.precio)}</b><em>${fin ? '' : U.enSubasta ? ['¿Quién da más?', 'A la una…', 'A las dos…'][Math.min(2, u.silencio)] : 'Aún no empieza'}</em></div>
-        ${fin ? `<p class="fin-sub">${tuya ? '¡Es tuyo! Ya está en tu bodega.' : u.lider ? `Se lo llevó ${u.lider}.` : 'Nadie pujó.'}</p>${U.perdidos?.length ? `<p class="fin-sub">No cupo todo. Remataste: ${U.perdidos.map(p => `${esc(p.n)} (${$(p.v)})`).join(', ')}.</p>` : ''}`
-        : U.enSubasta ? `<div class="fila">${[1, 3].map(k => { const p = M.redondear(u.precio + inc * k); return boton('pujar', `Subir a ${$(p)}`, { x: k, cls: k === 1 ? 'pri' : '', off: tuya || p > s.efectivo, por: tuya ? '' : p > s.efectivo ? 'No te alcanza' : '' }); }).join('')}</div>` : boton('empezarSubasta', 'Entrar a la subasta', { cls: 'pri' })}
-      </div></div>`;
+      const s = S(), u = s.subasta, com = Math.round(M.comision() * 100), otra = M.anuncio();
+      const telon = (t, p) => `<div class="letrero-s"><h2>${t}</h2><p>${p}</p></div>`;
+      if (!u) return telon('Hoy no hay subasta', otra || (s.dia < 4 ? 'Empiezan a invitarte a partir del día 4.' : 'Algunas mañanas se subastan objetos o bodegas abandonadas. Los sábados puedes vender tus piezas.'));
+      if (u.tipo !== 'venta') return enVivo(u); M.sigueAhi();
+      if (u.hecha) return u.out?.length ? comoTeFue(u.out, com) : telon('La subasta de hoy ya terminó', otra || 'El próximo sábado hay otra.');
+      if (u.cola) return enVivo(u);
+      const l = M.libres(), no = s.inv.filter(i => !l.includes(i)); U.lote = U.lote.filter(id => l.some(i => i.id === id));   // si ya le diste otro uso a una pieza, deja de estar elegida
+      if (!l.length) return telon('No tienes qué subastar', `Hoy se vende en subasta, pero ${no.length ? `lo que tienes está ${[no.some(i => i.empeno) && 'empeñado', no.some(i => i.trabajo) && 'en el taller'].filter(Boolean).join(' o ')}` : 'tu bodega está vacía'}. Guarda algo para el próximo sábado.`);
+      const pieza = i => { const k = U.lote.indexOf(i.id), f = u.caras.filter(c => M.seLoPone(c, i)); return celda(i, 'lote', k >= 0).replace('</button>', `${f.length ? `<i class="fans">${f.map(c => P.cabeza(c)).join('')}</i>` : ''}${k >= 0 ? `<b class="turno">${k + 1}</b>` : ''}</button>`); };
+      return `<h2>Subasta de venta <small>${com ? `La casa cobra ${com} %` : 'Es en tu local: no pagas comisión'}</small></h2>
+      <div class="vinieron">${u.caras.map(c => { const x = M.seVe({ cara: c, cubre: u.cubre[c] }); return `<div>${P.cabeza(c)}<p><b>${GE.P[c].n}</b>${x ? D.RASGOS[x].n : 'No se le nota nada'}</p></div>`; }).join('')}</div>
+      <div class="rejilla ancha rollo">${l.map(pieza).join('')}${no.map(i => celda(i, 'nada').replace('class="celda', 'disabled class="celda ocupada')).join('')}</div>
+      <div class="fila">${l.some(i => u.caras.some(c => M.seLoPone(c, i))) ? '<p>La carita te dice a quién le gusta esa pieza.</p>' : ''}${boton('venderLote', U.lote.length ? `Subastar ${U.lote.length} ${U.lote.length === 1 ? 'pieza' : 'piezas'}` : 'Elige hasta tres piezas', { cls: 'pri', off: !U.lote.length })}</div>`;
     },
     banco() {
       const s = S(), tope = M.topePrestamo(), invs = s.inversiones.length, pres = s.prestamos.length;
@@ -255,13 +299,13 @@
         ${Object.entries(D.INVERSIONES).map(([k, r]) => `<div class="linea"><span><b>${r.n}</b> ${r.d}</span>${boton('invertir', `Invertir ${c$(U.monto)}`, { x: k, cls: 'chico' })}</div>`).join('')}` : '<p><em>Necesitas más efectivo.</em></p>'}</div></div><img class="cochi" src="arte/mueble/u-banco.webp" alt="">`;
     },
     locales() {
-      const s = S(), i = U.loc ?? Math.min(s.tienda + 1, D.TIENDAS.length - 1), t = D.TIENDAS[i], aqui = D.TIENDAS[s.tienda], p = M.puedeMudar(i), c = M.costoMudanza(i);
-      return `<div class="locales"><div class="lista-l">${D.TIENDAS.map((x, k) => `<button class="loc ${k === i ? 'on' : ''}" data-a="loc" data-x="${k}">${L.mini(k)}<span><b>${x.n}</b>${k === s.tienda ? '<em>Estás aquí</em>' : M.costoMudanza(k) >= 0 ? c$(M.costoMudanza(k)) : `Te regresan ${c$(-M.costoMudanza(k))}`}</span></button>`).join('')}</div>
-      <div class="ver-l">${L.vista(i)}<div class="rotulo-l"><b>${t.n}</b><span>${t.zona}</span></div>
+      const s = S(), sig = M.proximo(), i = U.loc ?? (sig < 0 ? s.tienda : sig), t = D.TIENDAS[i], aqui = D.TIENDAS[s.tienda], p = M.puedeMudar(i), c = M.costoMudanza(i);
+      return `<div class="locales"><div class="lista-l">${D.TIENDAS.map((x, k) => k !== s.tienda && !M.sabeDe(k) ? '' : `<button class="loc ${k === i ? 'on' : ''} ${x.reino ? 'reino' : ''}" data-a="loc" data-x="${k}">${L.mini(x.arte)}<span><b>${x.n}</b>${k === s.tienda ? '<em>Estás aquí</em>' : M.costoMudanza(k) >= 0 ? c$(M.costoMudanza(k)) : `Te regresan ${c$(-M.costoMudanza(k))}`}</span></button>`).join('')}</div>
+      <div class="ver-l">${L.vista(t.arte)}<div class="rotulo-l"><b>${t.n}</b><span>${t.zona}</span></div>
         <p class="lema">${t.lema}</p>
         <div class="abajo-l">${ventaja(t)}
         <div class="tabla">${i === s.tienda ? cambios(t, t).map(([n, , y]) => `<div><span>${n}</span><b>${y}</b></div>`).join('') : cambios(aqui, t).map(([n, x, y]) => `<div><span>${n}</span><em>${x}</em><b>${y}</b></div>`).join('')}</div></div>
-        ${p === 'aqui' ? '<p class="pie">Este es tu local. Las ventajas de los anteriores se quedan contigo.</p>' : boton('mudar', c >= 0 ? `Mudarme por ${$(c)}` : `Bajar de local (recibes ${$(-c)})`, { x: i, cls: 'pri', off: p !== 'ok', por: { fondos: `Te faltan ${$(c - s.efectivo)}`, espacio: 'No cabe tu mercancía', personal: 'No cabe tu equipo' }[p] || '' })}
+        ${p === 'aqui' ? '<p class="pie">Este es tu local. Las ventajas de los anteriores se quedan contigo.</p>' : boton('mudar', c >= 0 ? `Mudarme por ${$(c)}` : `Bajar de local (recibes ${$(-c)})`, { x: i, cls: 'pri', off: p !== 'ok', por: { notario: 'Piden contrato ante notario', tramite: `El contrato sale el día ${s.hist.contrato}`, fondos: `Te faltan ${$(c - s.efectivo)}`, espacio: 'No cabe tu mercancía', personal: 'No cabe tu equipo' }[p] || '' })}
       </div></div>`;
     },
     casa() {
@@ -281,12 +325,12 @@
     },
     logros() {
       const s = S();
-      return `<h2>Logros <small>${Object.keys(s.logros).length} de ${D.LOGROS.length}. Se entregan al cerrar el día</small></h2><div class="logros rollo">${D.LOGROS.map(l => `<div class="logro ${s.logros[l.id] ? 'on' : ''}"><b>${l.n}</b><span>${l.d}</span></div>`).join('')}</div>`;
+      return `<h2>Logros <small>${Object.keys(s.logros).length} de ${D.LOGROS.length}. Se entregan al cerrar el día</small></h2><div class="logros rollo">${D.LOGROS.map(l => { const reino = D.TIENDAS.some(t => t.reino && t.id === l.id), ve = s.logros[l.id] || (reino ? s.hist.invita[l.id] || s.infinito : s.hist.cap >= (l.cap || 0) || l.cap < 5 && s.infinito); return `<div class="logro ${s.logros[l.id] ? 'on' : ''}"><b>${ve ? l.n : '¿?'}</b><span>${ve ? l.d : 'Todavía es secreto.'}</span></div>`; }).join('')}</div>`;
     },
   };
   const pConfirma = () => {
     const s = S(), r = { guardada: 'El Colmillo de Oro completo', museo: 'El Colmillo de Oro, prestado por el museo', vendida: 'Sin el Colmillo de Oro' }[s.reliquia] || `${s.fragmentos.length} de 4 pedazos del Colmillo`;
-    return `<div class="velo"><div class="papel confirma"><h2>¿Bajamos?</h2><p>Con la Muerte se regatea una sola vez. Esto es lo que llevas:</p><ul><li>${r}</li><li>${s.hist.favores.length} ${s.hist.favores.length === 1 ? 'testigo' : 'testigos'} del más allá</li><li>${B.devueltas()} de 7 boletas devueltas</li><li>${c$(M.patrimonio())} de patrimonio</li><li>Reputación: ${M.reputacion().toLowerCase()}</li></ul><div class="fila">${boton('mejorNo', 'Todavía no', { cls: 'sec' })}${boton('bajar', 'Bajar al Mictlán', { cls: 'pri' })}</div></div></div>`;
+    return `<div class="velo"><div class="papel confirma"><h2>¿Bajamos?</h2><p>Con la Muerte se regatea una sola vez. Esto es lo que llevas:</p><ul><li>${r}</li><li>${s.hist.favores.length} ${s.hist.favores.length === 1 ? 'testigo' : 'testigos'} del más allá</li><li>${B.devueltas()} de 7 boletas devueltas</li><li>${c$(M.patrimonio())} de patrimonio</li><li>Reputación: ${M.reputacion().toLowerCase()}</li></ul>${s.dia < D.REGLAS.ultimoDia - 13 ? `<p class="espera">También puedes cerrar unas semanas y volver a abrir el día ${D.REGLAS.ultimoDia - 6}, para lo de los muertos. Se pagan solas las cuentas de esos días.</p>` : ''}<div class="fila">${boton('mejorNo', 'Todavía no', { cls: 'sec' })}${s.dia < D.REGLAS.ultimoDia - 13 ? boton('esperar', 'Cerrar y esperar', { cls: 'sec' }) : ''}${boton('bajar', 'Bajar al Mictlán', { cls: 'pri' })}</div></div></div>`;
   };
 
   /* ---------- el día ---------- */
@@ -299,11 +343,16 @@
     U.oferta = M.limitar(M.redondear(n.modo === 'venta' ? Math.max(e.centro * 1.25, n.precio * 1.3) : Math.min(n.precio * 0.5, S().efectivo)), a, b);
   }
   /* A los del más allá no los tallaron en madera, y cada quien trae su propio aire. */
-  const MATERIA = { tlaloc: 'De jade, con agua adentro', quetzalcoatl: 'De jade y plumas de verdad', ehecatl: 'De tecali: la luz le pasa', mictlantecuhtli: 'De puro hueso', mictecacihuatl: 'De concha nácar, con monarcas', xolotl: 'De barro bruñido', tezcatlipoca: 'De obsidiana', huitzilopochtli: 'De mosaico de turquesa', xochiquetzal: 'De ámbar', llorona: 'De vidrio soplado', charronegro: 'De plata vieja', luzbel: 'De barro vidriado', chaneque: 'De corteza de ahuehuete', nahual: 'De madera, como tú… por ahora', gato: 'De gato, con corbata', anselmo: 'De madera y de recuerdos' };
+  const MATERIA = { tlaloc: 'De jade, con agua adentro', quetzalcoatl: 'De jade y plumas de verdad', ehecatl: 'De tecali: la luz le pasa', mictlantecuhtli: 'De puro hueso', mictecacihuatl: 'De concha nácar, con monarcas', xolotl: 'De barro bruñido', tezcatlipoca: 'De obsidiana', huitzilopochtli: 'De mosaico de turquesa', xochiquetzal: 'De ámbar', llorona: 'De vidrio soplado', charronegro: 'De plata vieja', luzbel: 'De barro vidriado', chaneque: 'De corteza de ahuehuete', nahual: 'De madera, como tú… por ahora', gato: 'De gato, con corbata', anselmo: 'De madera y de recuerdos', ajolote: 'De barro vidriado, siempre mojado', ajolota: 'De barro vidriado y mucha lengua', colibri: 'De madera y de plumas', colibria: 'De plumas y de mando' };
   const AIRES = { tlaloc: 'lluvia', llorona: 'lluvia', quetzalcoatl: 'pluma', huitzilopochtli: 'pluma', ehecatl: 'viento', mictecacihuatl: 'monarca', xochiquetzal: 'flor', mictlantecuhtli: 'cempa', anselmo: 'cempa', gato: 'chispa', tezcatlipoca: 'humo', charronegro: 'humo', nahual: 'humo', luzbel: 'chispa', xolotl: 'chispa', chaneque: 'hoja' };
+  /** Al que ya se iba lo regresó el agua (ventaja del Tlalocan). */
+  const llueve = () => U.modo === 'dia' && !!S()?.hoy?.visita?.neg?.escampo && !U.ido;
   const aire = k => k ? `<div class="aire a-${k}">${Array.from({ length: 20 }, (_, i) => `<i style="left:${(i * 37 + 3) % 100}%;top:${(i * 53) % 90}%;animation-delay:-${(i * 1.37 % 9).toFixed(2)}s;--k:${(.6 + i * 7 % 9 / 10).toFixed(2)}"></i>`).join('')}</div>` : '';
   /** Lo que hay sobre el mostrador: entre más raro, más escándalo. */
-  const enMostrador = it => { const b = O.brillo(it); return `<div class="mostrador m${b} ${U.nuevo ? 'cae' : ''}" style="--r:${tono(it)}">${b >= 4 ? '<i class="rayos"></i>' : ''}${O.pieza(it, '', true)}${b >= 2 ? `<b class="liston">${rareza(it)}</b>` : ''}</div>`; };
+  const enMostrador = (it, tuya) => { const b = O.brillo(it); return `<div class="mostrador m${b} ${U.nuevo ? 'cae' : ''}" style="--r:${tono(it)}">${b >= 4 ? '<i class="rayos"></i>' : ''}${O.pieza(it, '', true)}${tuya ? '<i class="precio-t"></i>' : ''}${b >= 2 ? `<b class="liston">${rareza(it)}</b>` : ''}</div>`; };
+  /** Para que se note el trato de un vistazo: viene a vender con su bolsa del mandado, a comprar con sus billetes o a empeñar con su boleta. */
+  const TRATO = { compra: ['Compras', 'mandado'], venta: ['Vendes', 'fajo'], empeno: ['Prestas', 'boleta'] };
+  const loQueTrae = modo => `<img class="trae ${U.nuevo ? 'cae' : ''}" src="arte/mueble/u-${TRATO[modo][1]}.webp" alt="">`;
 
   function pDia() {
     const s = S(), h = s.hoy, v = h.visita;
@@ -318,23 +367,23 @@
       quien = c.nombre; cara = c.cara; variante = c.variante;
       const ocultos = c.rasgos.filter(r => !c.sabidos.includes(r)).length, gustos = c.visitas > 1 && c.sabidos.length + (ocultos ? 1 : 0) < 2 && GE.P[cara]?.gustos?.map(g => D.CATS[g]?.toLowerCase()).filter(Boolean);
       izq = `<div class="cliente"><h2>${esc(c.nombre)}</h2><p>${c.visitas <= 1 ? 'Primera visita' : `Visita ${c.visitas}`}<span class="rel r${c.rel > 0 ? 'b' : c.rel < 0 ? 'm' : 'n'}">${['Te trae entre ojos', 'Te guarda rencor', 'Te mira feo', '', 'Le caes bien', 'Te estima', 'Ya es compadre'][c.rel + 3]}</span></p>
-        ${gustos?.length ? `<p class="materia">Le gusta: ${M.junta(gustos)}</p>` : ''}
-        ${c.sabidos.map(r => `<div class="rasgo"><b>${D.RASGOS[r].n}</b><span>${D.RASGOS[r].d} ${D.RASGOS[r].tip}</span></div>`).join('')}${ocultos ? `<div class="rasgo oculto"><b>¿?</b><span>${c.sabidos.length ? 'Esconde algo más.' : 'No logras leer a este cliente.'} Súbele a tu malicia.</span></div>` : ''}</div>`;
+        ${n?.prisa && n.estado === 'abierto' ? '<div class="rasgo prisa"><b>Hora pico</b><span>Va de pasada: si tu primera oferta es justa, la acepta.</span></div>' : ''}${gustos?.length ? `<p class="materia">Le gusta: ${M.junta(gustos)}</p>` : ''}
+        ${c.sabidos.map(r => `<div class="rasgo"><b>${D.RASGOS[r].n}</b><span><em>${D.RASGOS[r].d}</em> ${D.RASGOS[r].tip}</span></div>`).join('')}${ocultos ? `<div class="rasgo oculto"><b>¿?</b><span>${c.sabidos.length ? 'Esconde algo más.' : 'No logras leer a este cliente.'} Súbele a tu malicia.</span></div>` : ''}</div>`;
       der = fichaObjeto(it, v.tipo === 'cliente' && n.modo === 'venta', v.tipo === 'cliente' && n.modo === 'compra');
-      obj = enMostrador(it);
-      if (v.tipo === 'rescate') abajo = U.res ? `<div class="resultado"><p>${U.res}</p>${boton('sigue', 'Siguiente cliente', { cls: 'pri' })}</div>` : `<div class="resultado"><p>Viene a recuperar su empeño. Le prestaste ${$(it.empeno.monto)}.</p>${boton('cobrar', `Cobrar ${$(it.empeno.pago)} y devolverlo`, { cls: 'pri' })}</div>`;
+      obj = (U.ido || n?.estado === 'roto' ? '' : loQueTrae(v.tipo === 'rescate' ? 'empeno' : n.modo)) + enMostrador(it, v.tipo === 'cliente' && n.modo === 'venta' && n.estado !== 'trato');
+      if (v.tipo === 'rescate') abajo = U.res ? `<div class="resultado empeno"><p>${U.res}</p>${boton('sigue', 'Siguiente cliente', { cls: 'pri' })}</div>` : `<div class="resultado empeno"><p>Viene a recuperar su empeño. Le prestaste ${$(it.empeno.monto)}.</p>${boton('cobrar', `Cobrar ${$(it.empeno.pago)} y devolverlo`, { cls: 'pri' })}</div>`;
       else {
         const p = M.limitar(n.pac / n.pac0, 0, 1);
         if (n.estado === 'abierto' && p < .35 && U.animo === 'normal') U.animo = 'enojo';
         pac = n.estado === 'abierto' ? `<div class="mecha ${n.ultima ? 'fin' : p < 0.35 ? 'baja' : ''}"><i style="width:${n.ultima ? 0 : p * 100}%"></i><span>${n.ultima ? 'Última oferta' : 'Paciencia'}</span></div>` : '';
-        abajo = n.estado === 'abierto' ? pRegateo(v) : `<div class="resultado ${n.estado}"><p>${U.res || 'Se fue.'}</p>${boton('sigue', h.idx >= h.total ? 'Continuar' : 'Siguiente cliente', { cls: 'pri' })}</div>`;
+        abajo = n.estado === 'abierto' ? pRegateo(v) : `<div class="resultado ${n.estado} ${n.modo}"><p>${U.res || 'Se fue.'}</p>${boton('sigue', h.idx >= h.total ? 'Continuar' : 'Siguiente cliente', { cls: 'pri' })}</div>`;
       }
     }
     P.alista(cara, variante); $e.style.setProperty('--d', dios || '#ffb84a');
     const cine = U.cine && !dios, habla = U.habla && cara !== 'mimo' ? `habla-${GE.P[cara]?.g || 'm'}` : '';
     const plaza = v.tipo === 'encuentro' && U.enc.lugar;
     return `${fondo(dios && !plaza ? 'visita' : cine ? 'atras' : '', plaza ? 'lugar/' + plaza : 'local')}${hud()}
-      <i class="tinte t-${dios ? 'dios' : U.animo}"></i>${dios ? `<i class="halo"></i>${aire(AIRES[cara])}` : plaza ? '' : `<div class="tablado">${L.gato(s.tienda)}</div>`}
+      <i class="tinte t-${dios ? 'dios' : U.animo}"></i>${dios ? `<i class="halo"></i>${aire(AIRES[cara])}` : plaza ? '' : `<div class="tablado">${L.gato(M.tienda().arte)}</div>`}${llueve() && !M.estoy('tlalocan') ? L.aguacero() : ''}
       ${cine ? `<div class="cine c-${U.cine}" ${v.item ? `style="--r:${tono(v.item)}"` : ''}><i></i></div>` : ''}
       <div class="tablado">${U.ido && U.gesto !== 'sale' ? '' : P.svg(cara, variante, U.animo, `figura ${dios ? 'grande' : ''} ${U.entra ? 'entra' : ''} ${U.gesto} ${habla}`)}</div>
       <div class="globo ${U.entra ? 'entra' : ''} ${dios ? 'g-dios' : ''}"><p>${U.saludo ? `<b>${esc(U.saludo)}</b> ` : ''}${esc(U.frase)}</p>${pac}</div>
@@ -355,9 +404,9 @@
     const izq = Math.min(pos(e.min), 97), der = Math.max(pos(e.max), izq + 3);
     return `<div class="regateo ${n.modo}">
       <div class="herr">${ex ? boton('experto', `Perito<small>${ex.usos ? `${ex.usos} hoy` : 'Agotado'}</small>`, { cls: 'chico', off: !ex.usos || v.item.afinado }) : ''}${hi ? boton('hipnosis', `Hacer limpia<small>${hi.usos ? `${hi.usos} hoy` : 'Agotado'}</small>`, { cls: 'chico', off: !hi.usos || !n.ronda }) : ''}${UB.botonVolado()}</div>
-      <div class="etiqueta"><div class="su"><span>${{ compra: 'Te pide', venta: 'Te ofrece', empeno: 'Quiere que le prestes' }[n.modo]}</span><b>${$(n.precio)}</b>${n.precio !== n.inicial ? `<em>empezó en ${$(n.inicial)}</em>` : ''}</div>
+      <div class="etiqueta"><b class="cartel ${U.nuevo ? 'cae' : ''}">${TRATO[n.modo][0]}</b><div class="su"><span>${{ compra: 'Te pide', venta: 'Te ofrece', empeno: 'Quiere que le prestes' }[n.modo]}</span><b style="--n:${$(n.precio).length}">${$(n.precio)}</b>${n.precio !== n.inicial ? `<em>empezó en ${$(n.inicial)}</em>` : ''}</div>
         <div class="mia"><label for="monto">${{ compra: 'Tu oferta', venta: 'Tu precio', empeno: 'Tu préstamo' }[n.modo]}</label>
-          <div class="monto"><button data-a="menos" title="Bajar 5 %">−</button><input id="monto" inputmode="numeric" value="${$(U.oferta)}" autocomplete="off"><button data-a="mas" title="Subir 5 %">+</button></div>
+          <div class="monto" style="--n:${$(b).length}"><button data-a="menos" title="Bajar 5 %">−</button><input id="monto" inputmode="numeric" value="${$(U.oferta)}" autocomplete="off"><button data-a="mas" title="Subir 5 %">+</button></div>
           <div class="riel"><i class="zona" style="left:${izq}%;width:${der - izq}%" title="Tu estimación"></i>${n.espejo ? `<i class="espejo" style="left:${pos(n.lim)}%" title="Hasta aquí llega"></i>` : ''}<input type="range" id="rango" min="0" max="1000" value="${Math.round(pos(U.oferta) * 10)}" aria-label="Ajustar precio"></div>
           <div class="leyenda">${n.espejo ? `<span class="humea">El espejo humea: ${venta ? 'paga hasta' : 'baja hasta'} ${$(redondito(n.lim, venta))}</span>` : '<i></i>Lo que tú calculas que vale'}</div></div></div>
       <div class="bots">${lleno ? '<p class="lleno">Ya no cabe nada en tu bodega</p>' : boton('ofertar', `<span id="t-of">${verbo} ${$(U.oferta)}</span>`, { cls: 'pri', off: caro })}${boton('aceptar', `Aceptar ${$(n.precio)}`, { off: lleno || (!venta && n.precio > s.efectivo), por: !lleno && !venta && n.precio > s.efectivo ? 'No te alcanza' : '' })}${boton('rechazar', 'No, gracias', { cls: 'sec' })}</div>
@@ -369,12 +418,14 @@
   function consejo() {
     const s = S(), v = s.hoy?.visita; if (!v || v.tipo !== 'cliente' || v.neg.estado !== 'abierto') return '';
     const f = s.enc.f, m = v.neg.modo, it = v.item, k = `t_${m}`;
-    const [c, t] = !s.stats.semanas && !f[k] ? [k, { compra: 'Te quiere vender algo. La franja dorada es lo que tú calculas que vale: ofrece bien poquito y ve subiendo despacio. Sin pena, mijo.', venta: 'Ahora vendes tú. Pide de más, sin pena, y ve bajando antes de que se le acabe la paciencia.', empeno: `Es un empeño: le prestas poco y, si vuelve, te paga ${Math.round(M.interes() * 100)} % más. Si no vuelve, te quedas con el objeto.` }[m]]
+    const [c, t] = !s.stats.semanas && !f[k] ? [k, { compra: 'Te quiere vender algo. La franja dorada es lo que tú calculas que vale. Ofrécele como la mitad de lo que pide y ve subiendo poco a poco. Sin pena, mijo.', venta: 'Ahora vendes tú. Pide arribita de la franja dorada, sin pena, y ve bajando antes de que se le acabe la paciencia.', empeno: `Es un empeño: le prestas poco y, si vuelve, te paga ${Math.round(M.interes() * 100)} % más. Si no vuelve, te quedas con el objeto.` }[m]]
       : m === 'compra' && it.hallazgo && !f.t_hallazgo ? ['t_hallazgo', 'Este no sabe lo que trae. No le digas nada, pero tampoco le mientas. Tú nada más respira despacio y ofrece.']
       : O.clase(it) && !f.t_poder ? ['t_poder', 'Eso trae algo adentro. Si es de suerte, guárdalo; si está maldito, deja mucho pero cobra. Un curandero le quita lo malo.']
       : m !== 'venta' && it.rareza >= 2 && !f.t_raro ? ['t_raro', 'Fíjate en el resplandor, mijo: verde es poco común, azul es raro, morado épico, naranja legendario y rosa mítico. Entre más raro, más vale.'] : [];
-    return t ? `<div class="consejo flota">${P.cabeza('abuela')}<p><b>Doña Chelo</b> ${t}</p><button data-a="entendido" data-x="${c}">Sí, Doña Chelo</button></div>` : '';
+    return t ? chelo(c, t) : '';
   }
+  /** Lo que dice Doña Chelo la primera vez. pausa: también en compu se oscurece lo demás. */
+  const chelo = (c, t, pausa) => `${CEL.si || pausa ? '<i class="chelo-velo"></i>' : ''}${CEL.si ? P.svg('abuela', 0, 'feliz', 'chelo') : ''}<div class="consejo flota">${CEL.si ? '' : P.cabeza('abuela')}<p><b>Doña Chelo</b> ${t}</p><button data-a="entendido" data-x="${c}">Sí, Doña Chelo</button></div>`;
 
   /* ---------- cierre ---------- */
   function pCierre() {
@@ -438,23 +489,29 @@
   const sino = (k, t) => boton(k, `${t}<small>${A.aj[k] ? 'Sí suena' : 'Apagado'}</small>`, { cls: A.aj[k] ? '' : 'sec' });
   const pMenu = () => `<div class="velo" data-a="menu"><div class="papel menu" data-a="nada"><h2>Pausa</h2>
     <div class="cuatro">${sino('voces', 'Voces')}${sino('musica', 'Música')}${sino('calle', 'La calle')}${sino('efectos', 'Efectos')}</div>
-    <label class="vol">Volumen <input type="range" id="volumen" min="0" max="100" value="${Math.round(A.aj.volumen * 100)}"></label>${CEL.si && !document.documentElement.requestFullscreen ? '' : boton('pantalla', 'Pantalla completa')}${boton('salir', 'Guardar y salir al inicio', { cls: 'sec' })}${boton('menu', 'Seguir jugando', { cls: 'pri' })}</div></div>`;
+    <label class="vol">Volumen <input type="range" id="volumen" min="0" max="100" value="${Math.round(A.aj.volumen * 100)}"></label>${CEL.iphone ? '<p class="mudo">Si no se oye nada, quítale el silencio al celular.</p>' : ''}${CEL.si && !document.documentElement.requestFullscreen ? '' : boton('pantalla', 'Pantalla completa')}${boton('salir', 'Guardar y salir al inicio', { cls: 'sec' })}${boton('menu', 'Seguir jugando', { cls: 'pri' })}</div></div>`;
 
   /* ---------- pintar ---------- */
   const PANTALLAS = { titulo: pTitulo, lamina: pLamina, estreno: pEstreno, manana: pManana, dia: pDia, cierre: pCierre, mictlan: pMictlan, final: pFinal, loteria: () => UB.pLoteria() };
+  /** Lo que se recorre con la rueda o con el dedo. Al repintar se queda donde iba, salvo que ahora enseñe otra cosa (otra pieza, otro local). */
+  const ruedan = () => [...$c.querySelectorAll(CEL.ruedan || '#hoja, #hoja .rollo, .ventanilla, .lista-l')].map((e, i) => [e, i + (e.matches('.detalle, .ficha, .ver-l, .dato, .der') ? e.querySelector('h2, b')?.textContent : '')]);
   function pintar() {
-    const ruedan = () => [...$c.querySelectorAll('#hoja, #hoja .rollo')], ys = ruedan().map(e => e.scrollTop), antes = visto, foco = document.activeElement, tecla = foco?.dataset?.a && $c.contains(foco) && foco.matches(':focus-visible') ? [foco.dataset.a, foco.dataset.x] : null;
-    $e.className = U.modo; $e.dataset.t = S() ? S().tienda : 0;
+    const ys = new Map(ruedan().map(([e, k]) => [k, e.scrollTop])), mx = q('.mano')?.scrollLeft, antes = visto, foco = document.activeElement, tecla = foco?.dataset?.a && $c.contains(foco) && foco.matches(':focus-visible') ? [foco.dataset.a, foco.dataset.x] : null;
+    $e.className = U.modo; $e.dataset.t = S() ? M.tienda().arte : 0;
     $c.innerHTML = (PANTALLAS[U.modo]() + (U.menu ? pMenu() : '')).replace(/(\d) %/g, '$1\u00a0%');   // que «8 %» no se parta en dos renglones
-    if (U.mismaTab) ruedan().forEach((e, i) => { if (ys[i]) e.scrollTop = ys[i]; });
+    if (U.mismaTab) ruedan().forEach(([e, k]) => { if (ys.get(k)) e.scrollTop = ys.get(k); }); if (mx && q('.mano')) q('.mano').scrollLeft = mx;
+    { const l = q('.lista-l'), o = l?.querySelector('.on'); if (o && (o.offsetTop < l.scrollTop || o.offsetTop + o.offsetHeight > l.scrollTop + l.clientHeight)) l.scrollTop = o.offsetTop - (l.clientHeight - o.offsetHeight) / 2; }   // que se vea el local del que se está hablando
     $c.querySelectorAll('.junto .enc').forEach(e => e.classList.toggle('apretado', e.scrollHeight > e.clientHeight + 1));   // con letra más ancha que la del juego un pedido largo no cabía
-    const fo = q('.periodico .foto'); if (fo && fo.clientHeight < 84) fo.remove();   // con muchas noticias la foto quedaba aplastada: mejor no sale
+    const se = q('.sello'), gl = q('.globo'); if (se && gl && !CEL.si) se.style.top = Math.max(300, gl.offsetTop + gl.offsetHeight + 12) + 'px';   // el sello no tapa lo que están diciendo (en el celular lo acomoda celular.js)
+    const fo = q('.periodico .foto'), pe = q('.periodico'), av = q('.periodico .avisos'); if (fo && fo.clientHeight < 84) fo.remove();   // con muchas noticias la foto quedaba aplastada: mejor no sale
+    if (pe && !CEL.si) ['.nota', 'h2 + p'].forEach((x, i) => { if (pe.scrollHeight > pe.clientHeight + 1 || !i && av && av.scrollHeight > av.clientHeight + 1) q('.periodico ' + x)?.remove(); });   // y si ni así cabe, se van la nota chica y la bajada: el botón de abrir siempre se ve
     if (tecla) {   // con teclado, el foco se queda en el mismo botón; si ya no está, pasa al principal
       const z = [...$c.querySelectorAll('.velo')].at(-1) || $c, l = [...z.querySelectorAll('[data-a]:not([disabled])')].filter(b => b.tagName === 'BUTTON');
       (l.find(b => b.dataset.a === tecla[0] && b.dataset.x === tecla[1]) || l.find(b => b.dataset.a === tecla[0]) || l.find(b => b.matches('.pri')) || l[0])?.focus({ preventScroll: true, focusVisible: true });
     }
-    U.mismaTab = true; U.entra = false; U.nuevo = false; U.habla = false; U.gesto = '';
-    A.ambiente(clave === 'mictlan' ? 'mictlan' : U.modo, S() ? M.tienda().f : 'barrio');
+    CEL.asoma?.($e); U.mismaTab = true; U.entra = false; U.nuevo = false; U.habla = false; U.gesto = '';
+    const reino = U.modo === 'lamina' && clave.match(/tienda\/(tlalocan|sol)/)?.[1];   // en la escena de un reino ya se oye el reino; en la Línea 13, nada más el tambor
+    A.ambiente(clave === 'mictlan' || clave === 'lugar/anden' ? 'mictlan' : U.modo, reino || (S() ? M.tienda().f : 'barrio'), llueve());
     if (S() && q('#caja') && antes !== S().efectivo && antes) contar(antes, S().efectivo);
   }
   function contar(a, b) {
@@ -468,7 +525,7 @@
     const d = document.createElement('div'); d.className = `toast ${cls}`; d.textContent = t; $e.appendChild(d); setTimeout(() => d.remove(), 3200);
   }
   const suelta = (cls, html, ms) => { if (quieto) return; const d = document.createElement('div'); d.className = cls; d.innerHTML = html; $e.appendChild(d); setTimeout(() => d.remove(), ms); };
-  const confeti = (n = 34) => suelta('confeti', Array.from({ length: n }, (_, i) => `<i style="left:${(n > 40 ? 40 : 330) + Math.random() * (n > 40 ? 1290 : 720)}px;--c:${['#e8177f', '#ffc531', '#14b8a8', '#ff8a1f', '#2f9e4a', '#fff'][i % 6]};--g:${Math.random() * 720 - 360}deg;--x:${Math.random() * 160 - 80}px;animation-delay:${Math.random() * (n > 40 ? 1.1 : .35)}s"></i>`).join(''), 3200);
+  const confeti = (n = 34) => suelta('confeti', Array.from({ length: n }, (_, i) => `<i style="left:${(n > 40 ? 2.9 : 24) + Math.random() * (n > 40 ? 93.7 : 52.3)}%;--c:${['#e8177f', '#ffc531', '#14b8a8', '#ff8a1f', '#2f9e4a', '#fff'][i % 6]};--g:${Math.random() * 720 - 360}deg;--x:${Math.random() * 160 - 80}px;animation-delay:${Math.random() * (n > 40 ? 1.1 : .35)}s"></i>`).join(''), 3200);
   /** La boleta devuelta se dobla sola y se va, hecha paloma. */
   const vuela = () => suelta('vuelo', '<span><img src="arte/adornos/paloma-1.webp" alt=""></span>', 3500);
   /** Doña Chelo vigila las malas decisiones. */
@@ -494,6 +551,7 @@
         U.saludo = (suyo || (rec ? H.frase(c.recuerdo, { de, modo: n.modo }) : H.saludo(de, primera, n.modo))).trim();
         const k = n.modo === 'empeno' ? 'saludoEmpeno' : n.modo === 'compra' ? (it.hallazgo ? 'hallazgo' : 'saludoCompra') : M.leGusta(c, it) && Math.random() < .7 ? 'gusto' : 'saludoVenta';
         U.frase = H.frase(k, { p: $(n.precio), o: minus(M.nombreObjeto(it)), t: it.tipo, de }); ofertaInicial();
+        const z = M.tienda().gente, qhace = GE.MOTIVOS[z]?.[de], ya = S().hist.alla ??= []; if (M.enReino() && qhace && !ya.includes(z + de)) { ya.push(z + de); U.frase = `${qhace} ${de === 'mimo' ? '' : H.frase('pide', { p: $(n.precio), de })}`; }
         const b = n.modo === 'venta' ? 0 : O.brillo(it); if (b >= 2) A.fx('raro' + b, 550); if (b >= 4) U.cine = 'raro';
         A.persona(de, U.saludo && (suyo || !rec) ? 's' : 'h', b >= 2 ? 1100 : 450, U.saludo || U.frase);
         if (S().dia === 1 && S().hoy.idx === 1) A.decir('chelo-ojo', { luego: true, tarda: 350 });
@@ -525,34 +583,44 @@
       else {
         U.sello = [r.hallazgo ? '¡Hallazgo!' : r.ganga ? '¡Gangota!' : '¡Ya rugiste!', 'bien']; A.fx('compra'); if (r.hallazgo || r.ganga) confeti(r.hallazgo ? 70 : 34);
         if (r.hallazgo) A.fx('raro' + Math.max(3, O.brillo(r.item)), 300); if (r.hallazgo || r.ganga && Math.random() < .5) A.decir('chelo-bien', { luego: true, tarda: 300 });
-        U.res = `Compraste ${it} en ${$(r.precio)}.${r.hallazgo ? ` No sabía lo que traía: tú le calculas ${c$(M.estimar(r.item).centro)}.` : antes ? '' : r.margen > r.precio * 0.18 ? ' ' + una('Todavía se le podía apretar más.', 'Al limón le quedó jugo.', 'Se podía bajar otro poco.', 'Iba a aceptar menos, y se le notó.') : r.margen < r.precio * 0.05 ? ' ' + una('Lo exprimiste como limón: ya no daba más.', 'Ni un peso menos: llegaste al fondo.', 'Más abajo ya no había nada.') : ''}`;
+        U.res = `Compraste ${it} en ${$(r.precio)}.${r.prisa ? ' Iba de pasada: ni regateó.' : r.hallazgo ? ` No sabía lo que traía: tú le calculas ${c$(M.estimar(r.item).centro)}.` : antes ? '' : r.margen > r.precio * 0.18 ? ' ' + una('Todavía se le podía apretar más.', 'Al limón le quedó jugo.', 'Se podía bajar otro poco.', 'Iba a aceptar menos, y se le notó.') : r.margen < r.precio * 0.05 ? ' ' + una('Lo exprimiste como limón: ya no daba más.', 'Ni un peso menos: llegaste al fondo.', 'Más abajo ya no había nada.') : ''}`;
       }
     } else if (r.res === 'contra') {
-      animo(r.insulto ? 'enojo' : 'piensa'); A.fx(r.insulto ? 'enojo' : 'oferta');
-      if (r.insulto) alega('no', venta ? 'insultoVenta' : 'insultoCompra', 'pideNo'); else if (r.cerca) alega('cerca', 'cerca', 'pideCerca'); else alega('lejos', venta ? 'contraVenta' : 'contraCompra', 'pide');
+      animo(r.insulto || r.atras ? 'enojo' : 'piensa'); A.fx(r.insulto || r.atras ? 'enojo' : 'oferta');
+      if (r.insulto) alega('no', venta ? 'insultoVenta' : 'insultoCompra', r.quieto ? 'pideFirme' : 'pideNo'); else if (r.atras) alega('no', 'atras', 'pideFirme');
+      else if (r.cerca) alega('cerca', 'cerca', r.quieto ? 'pideFirme' : 'pideCerca'); else if (r.quieto) alega('lejos', r.repite ? 'repite' : 'firme', 'pideFirme'); else alega('lejos', venta ? 'contraVenta' : 'contraCompra', 'pide');
     }
     else if (r.res === 'ultima') { animo('enojo'); U.cine = 'ultima'; A.fx('enojo'); alega('ultima', 'ultima', '', 250); }
-    else if (r.res === 'seva') { dice('seva'); animo('sale'); U.res = r.molesto ? una('Se fue echando chispas. Se va a acordar de ti.', 'Se fue renegando hasta la esquina. Se va a acordar de ti.') : una('No se armó. Ni modo.', 'No llegaron a nada. Así pasa.', 'Se enfrió el trato. Otro día será.'); A.fx('adios'); const d = U.frase !== yo.e && r.molesto && H.dicho(de, 'ultima', U.dichas); if (d) { U.saludo = d.t; A.dice(de, d, 150); } else A.persona(de, U.frase === yo.e ? 'e' : r.molesto ? 'no' : 'h', 150, U.frase); }
+    else if (r.res === 'escampa') { dice('escampa'); animo('piensa'); U.cine = ''; U.entra = true; A.fx('trueno'); A.fx('puerta', 900); A.persona(de, 'h', 1000, U.frase); }
+    else if (r.res === 'seva') { dice('seva'); animo('sale'); U.res = r.molesto ? una('Se fue echando chispas. Se va a acordar de ti.', M.aqui('Se fue renegando hasta {la esquina}. Se va a acordar de ti.')) : una('No se armó. Ni modo.', 'No llegaron a nada. Así pasa.', 'Se enfrió el trato. Otro día será.'); A.fx('adios'); const d = U.frase !== yo.e && r.molesto && H.dicho(de, 'ultima', U.dichas); if (d) { U.saludo = d.t; A.dice(de, d, 150); } else A.persona(de, U.frase === yo.e ? 'e' : r.molesto ? 'no' : 'h', 150, U.frase); }
     else { dice('rechazo'); animo('sale'); U.res = una('Dejaste pasar el trato. Ya caerá otro.', 'Sin trato. La puerta sigue abierta.', 'Esta vez no. Ya vendrán más.'); A.fx('adios'); A.persona(de, 'h', 200, U.frase); }
     if (antes) U.res = antes + U.res;
     const [a, b] = n.estado === 'abierto' ? limitesOferta() : [0, 0]; if (b) U.oferta = M.limitar(U.oferta, a, b);
     guardar(); pintar();
   }
-  function tic() {
+  /** El reloj de la subasta. Cuando empiezan a contar va más despacio, para que alcances a decidir. */
+  function tic(ms) {
     clearTimeout(reloj); const u = S()?.subasta;
-    if (!U.enSubasta || U.modo !== 'manana' || U.tab !== 'subasta' || !u || u.estado !== 'abierta') return;
+    if (!U.enSubasta || U.modo !== 'manana' || U.tab !== 'subasta' || !u || u.estado !== 'abierta' || consejoSub()) return;
     reloj = setTimeout(() => {
-      if (S()?.subasta !== u || !U.enSubasta) return; if (U.menu || document.hidden) return tic();
-      const r = M.latido();
+      if (S()?.subasta !== u || !U.enSubasta) return; if (U.menu || document.hidden) return tic(); if (CEL.toca?.()) return tic(90);   // con el dedo puesto no se repinta: el iPhone pierde el toque si el botón cambia a la mitad
+      const r = M.latido(); U.dijo = r.salto ? '¡Pegó un brinco!' : '';
       if (r.ev === 'puja') A.fx('puja'); if (r.ev === 'silencio') { A.fx('clic'); A.decir(r.n === 1 ? 'subasta-una' : 'subasta-dos'); }
-      if (r.ev === 'vendido') { A.fx('martillo'); A.decir('subasta-va', { tarda: 200 }); U.enSubasta = false; U.perdidos = r.perdidos; if (u.lider === 'tu') confeti(); guardar(); }
+      if (r.ev === 'vendido' || r.ev === 'nadie') {
+        A.fx('martillo'); A.decir('subasta-va', { tarda: 200 }); topo = performance.now();
+        if (u.tipo !== 'venta') { U.enSubasta = false; U.perdidos = r.perdidos; if (u.lider === 'tu') confeti(); } else if (r.ganancia > 0) A.fx('caja', 500);
+        guardar();
+      }
       pintar(); tic();
-    }, 1250);
+    }, ms || (u.silencio ? 1750 : 1100));
   }
+  /** Que un toque de más no se lleve la siguiente decisión: justo después de un cambio, el botón ya es otro. */
+  let topo = 0;
+  const deprisa = () => { const t = performance.now(), si = t - topo < 330; if (!si) topo = t; return si; };
   function entrar() {
-    const s = S(); Object.assign(U, { menu: false, vitrina: false, enSubasta: false, ventaSub: null, lote: [], seguro: '', fin: '', est: null, loc: null, cine: '', animo: 'normal', dicho: null, poner: null, vol: null, epi: false, mes: 0, remate: null, rescate: 0, despide: null, lotAuto: false });
+    const s = S(); Object.assign(U, { menu: false, vitrina: false, enSubasta: false, dijo: '', lote: [], seguro: '', fin: '', est: null, loc: null, cine: '', animo: 'normal', dicho: null, poner: null, vol: null, epi: false, mes: 0, remate: null, rescate: 0, despide: null, lotAuto: false });
     if (s.final) U.modo = 'final';
-    else if (s.fase === 'mictlan') { if (!s.hist.mic) H.bajar(); U.modo = 'mictlan'; U.entra = true; }
+    else if (s.fase === 'mictlan') { if (!s.hist.mic) H.bajar(); if (s.hist.cola.length && cuento()) return; U.modo = 'mictlan'; U.entra = true; }
     else if (s.fase === 'manana') { U.tab = 'almacen'; U.per = true; U.modo = 'manana'; if (s.hist.cola.length && cuento()) return; }
     else if (s.fase === 'cierre') U.modo = 'cierre';
     else { U.modo = 'dia'; const v = s.hoy.visita; if (!v || v.resuelto || (v.tipo === 'cliente' && v.neg.estado !== 'abierto') || (v.tipo === 'rescate' && !M.buscar(v.item.id))) return avanzar(); return mostrarVisita(); }
@@ -560,8 +628,8 @@
   }
   /** Se vence el plazo o tú decides ir: abajo te espera la Muerte. */
   function aMictlan() {
-    if (!S().hist.mic) H.bajar(); Object.assign(U, { modo: 'mictlan', entra: true, animo: 'normal', gesto: '', fin: '', seguro: '', habla: true });
-    guardar(); A.fx('trueno'); muerte('muerte-1', 'h', 1100, S().hist.mic.dicho); pintar();
+    if (!S().hist.mic) H.bajar(); U.seguro = ''; guardar(); if (S().hist.cola.length && cuento()) return; Object.assign(U, { modo: 'mictlan', entra: true, animo: 'normal', gesto: '', fin: '', seguro: '', habla: true });
+    guardar(); A.fx('trueno'); muerte(S().hist.mic.antes ? '' : 'muerte-1', 'h', 1100, S().hist.mic.dicho); pintar();   // «Puntual» solo si llegaste el mero día
   }
   const ver = (ok, fx, mal) => { if (ok) { A.fx(fx); guardar(); pintar(); } else if (mal) avisar(mal, 'mal'); };
 
@@ -584,16 +652,19 @@
     voces() { cambia('voces'); }, efectos() { cambia('efectos'); }, musica() { cambia('musica'); }, calle() { cambia('calle'); },
     gato() { const t = una(...GATO); A.fx('miau'); avisar(t); },
     pantalla() { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => avisar('Tu navegador no lo permitió. Prueba con F11.', 'mal')); },
-    tab(x) { if (U.enSubasta && x !== 'subasta') return avisar('Termina primero la subasta.', 'mal'); U.tab = x; U.per = false; U.mismaTab = false; U.dicho = null; U.poner = null; U.despide = null; A.fx('clic'); pintar(); tic(); }, sel(x) { U.sel = +x; A.fx('clic'); pintar(); }, dato(x) { U.dato = x; A.fx('clic'); pintar(); },
+    tab(x) { if (U.enSubasta && x !== 'subasta') return avisar('Termina primero la subasta.', 'mal'); U.tab = x; U.per = false; U.mismaTab = false; U.dicho = null; U.poner = null; U.despide = null; if (x === 'subasta' && S().subasta) S().subasta.vista = true; A.fx('clic'); pintar(); tic(); }, sel(x) { U.sel = +x; A.fx('clic'); pintar(); }, dato(x) { U.dato = x; A.fx('clic'); pintar(); },
     periodico() { if (U.enSubasta) return avisar('Termina primero la subasta.', 'mal'); U.per = true; A.fx('hoja'); pintar(); },
     capitulo() { U.sub.diario = 'cap'; ACC.tab('diario'); }, loc(x) { U.loc = +x; A.fx('clic'); pintar(); }, pagina(x) { U.pag = x; A.fx('hoja'); pintar(); },
-    abrir() { if (U.enSubasta) return avisar('Termina primero la subasta.', 'mal'); M.abrir(); U.modo = 'dia'; U.ventaSub = null; U.lote = []; avanzar(); },
+    abrir(x) {
+      if (U.enSubasta) return avisar('Termina primero la subasta.', 'mal'); if (x !== 'si' && olvido()) { U.seguro = 'subasta'; A.fx('hoja'); return pintar(); }
+      U.seguro = ''; M.abrir(); U.modo = 'dia'; U.lote = []; avanzar();
+    }, irSubasta() { U.seguro = ''; ACC.tab('subasta'); },
     hab(x) { ver(M.subirHab(x), 'mejora'); }, contratar(x) { ver(M.contratar(+x), 'compra'); }, despedir(x) { if (U.despide !== +x) { U.despide = +x; A.fx('clic'); return pintar(); } U.despide = null; ver(M.despedir(+x), 'adios', 'Tiene un trabajo pendiente.'); }, viaje(x) { ver(M.mandarViaje(+x), 'puerta'); },
     trabajo(x) { const [q1, id] = x.split(','); const r = M.trabajo(q1, +id); ver(r.ok, 'mejora', 'Ahora no se puede.'); },
     limpiar(x) { const ok = M.limpiar(+x); ver(ok, 'hipnosis', 'Ahora no se puede.'); if (ok) avisar('Huevo, ruda y tres palmadas. Ya no muerde.'); },
     replica(x) { ver(M.hacerReplica(+x), 'compra'); }, reportar(x) { ver(M.reportarFalso(+x), 'mejora'); }, entregar(x) { ver(M.entregarRobado(+x), 'mejora'); },
     prestamo(x) { ver(M.pedirPrestamo(+x), 'caja'); }, pagarP(x) { ver(M.liquidarPrestamo(+x), 'compra'); }, monto(x) { U.monto = +x; pintar(); }, invertir(x) { ver(M.invertir(U.monto, x), 'compra'); }, cancelarI(x) { ver(M.cancelarInversion(+x), 'clic'); },
-    lujo(x) { ver(M.comprarLujo(x), 'logro'); },
+    lujo(x) { ver(M.comprarLujo(x), 'logro'); }, canal(x) { const h = S().hist; h.canal = h.canal === x ? '' : x; A.fx('clic'); guardar(); pintar(); },
     mudar(x) {
       const de = S().tienda; if (!M.mudar(+x)) return; guardar(); U.loc = null;
       if (+x < de) { A.fx('adios'); return pintar(); }
@@ -601,12 +672,23 @@
     },
     estrenado() { U.est = null; U.modo = 'manana'; U.per = true; if (cuento()) return; pintar(); },
     hoja() { if (!U.lam) return; const l = H.LAMINAS[U.lam.id]; if (++U.lam.n < l.hojas.length) { A.callar(); A.fx('hoja'); A.decir(l.hojas[U.lam.n][3], { tarda: 350 }); return pintar(); } ACC.saltar(true); },
-    saltar(una) { const c = S().hist.cola; A.callar(); if (una === true) c.shift(); else c.length = 0; guardar(); if (cuento()) return; U.lam = null; U.modo = 'manana'; U.mismaTab = false; pintar(); },
-    lote(x) { x = +x; U.lote = U.lote.includes(x) ? U.lote.filter(i => i !== x) : U.lote.length < 3 ? [...U.lote, x] : U.lote; pintar(); }, venderLote() { U.ventaSub = M.subastarVenta(U.lote); U.lote = []; A.fx('martillo'); A.decir('subasta-va', { tarda: 200 }); guardar(); pintar(); },
-    empezarSubasta() { U.enSubasta = true; U.perdidos = null; A.fx('martillo'); A.decir('subasta-quien', { tarda: 200 }); pintar(); tic(); }, pujar(x) { if (M.pujar(+x)) { A.fx('oferta'); pintar(); tic(); } },
+    saltar(una) { const c = S().hist.cola; A.callar(); if (una === true) c.shift(); else c.length = 0; guardar(); if (cuento()) return; U.lam = null; if (S().fase === 'mictlan') return aMictlan(); U.modo = 'manana'; U.mismaTab = false; pintar(); },
+    lote(x) { x = +x; if (U.lote.length > 2 && !U.lote.includes(x)) return avisar('Solo puedes llevar 3 piezas. Quita una para cambiarla.', 'mal'); U.lote = U.lote.includes(x) ? U.lote.filter(i => i !== x) : [...U.lote, x]; pintar(); }, venderLote() { if (M.ponerEnVenta(U.lote)) { U.lote = []; ACC.empezarSubasta(); } },
+    empezarSubasta() { U.enSubasta = true; U.perdidos = null; U.dijo = ''; A.fx('martillo'); A.decir('subasta-quien', { tarda: 200 }); guardar(); pintar(); tic(); },
+    pujar(x) {
+      const u = S().subasta, van = () => [u.rivales.filter(r => r.fuera === 'susto').length, u.rivales.reduce((a, r) => a + (r.pique || 0), 0)], antes = van(); if (deprisa() || !M.pujar(+x)) return;
+      const [n, pico] = van().map((x, i) => x - antes[i]); U.dijo = n ? n > 1 ? '¡Se espantaron!' : '¡Se espantó uno!' : pico ? pico > 1 ? '¡Se picaron!' : '¡Uno se picó!' : ''; A.fx('oferta'); if (n) A.fx('adios', 250); else if (pico) A.fx('enojo', 250); guardar(); pintar(); tic();
+    },
+    vendida() { if (deprisa()) return; const r = M.vender(); if (!r) return; U.dijo = ''; A.fx('martillo'); A.decir('subasta-va', { tarda: 200 }); if (r.ganancia > 0) A.fx('caja', 500); guardar(); pintar(); tic(); },
+    pideMas() {
+      if (deprisa()) return; const r = M.pedirMas(); if (!r) return; A.decir('subasta-quien');
+      U.dijo = { puja: '', no: 'Nadie llega. ¿Se la dejas?', cae: '¡Se hartó y se fue!', vacia: 'Se hartó y ya no quedó nadie.' }[r.ev]; A.fx({ puja: 'puja', no: 'clic', cae: 'enojo', vacia: 'adios' }[r.ev]); guardar(); pintar(); tic();
+    },
+    retira() { if (deprisa() || !M.retirar()) return; U.dijo = ''; A.fx('adios'); guardar(); pintar(); tic(); },
+    siguePieza() { if (deprisa()) return; U.dijo = ''; if (M.sigueOtra()) { A.fx('martillo'); A.decir('subasta-quien', { tarda: 200 }); } else { U.enSubasta = false; const g = S().subasta.out?.reduce((a, r) => a + (r.ganancia || 0), 0); A.fx(g > 0 ? 'logro' : 'clic'); if (g > 0) confeti(); } guardar(); pintar(); tic(); },
     vitrina() { U.vitrina = true; pintar(); }, cierraVitrina() { U.vitrina = false; pintar(); },
     ofertar() { const v = S().hoy.visita; if (v?.neg?.estado === 'abierto') { S().enc.f[`t_${v.neg.modo}`] = true; resolver(M.ofertar(U.oferta)); } }, aceptar() { S().enc.f[`t_${S().hoy.visita.neg.modo}`] = true; resolver(M.aceptar()); }, rechazar() { resolver(M.rechazar()); },
-    menos() { mover(U.oferta * 0.95); }, mas() { mover(U.oferta * 1.05); },
+    menos() { mover(U.oferta * 0.95, true); }, mas() { mover(U.oferta * 1.05, true); },
     experto() { const it = M.consultarExperto(); if (it) { U.saludo = ''; U.frase = 'Revísele, revísele. Es de las buenas, no de las del tianguis.'; A.fx('mejora'); guardar(); pintar(); } },
     hipnosis() { if (M.hipnotizar()) { U.saludo = ''; U.frase = H.frase('hipnosis', { p: $(S().hoy.visita.neg.precio), de: M.cliente(S().hoy.visita.cliente)?.cara }); U.gesto = U.animo = 'hipno'; U.cine = ''; ofertaInicial(); A.fx('hipnosis'); guardar(); pintar(); } },
     cobrar() { const v = S().hoy.visita, p = v.item.empeno.pago, de = M.cliente(v.cliente)?.cara; M.cobrarEmpeno(); v.resuelto = true; U.res = `Cobraste ${$(p)}: ${$(p - v.item.empeno.monto)} de ganancia.`; U.sello = ['¡Cobrado!', 'bien']; U.gesto = U.animo = 'feliz'; A.fx('caja'); A.persona(de, 'si', 250); guardar(); pintar(); },
@@ -623,15 +705,16 @@
       guardar(); pintar(); const e = Object.keys(s.bar.abre).find(k => !abre.includes(k));
       if (e) avisar(ESTRENO[e]); else if (s.bar.pis.length > pis) avisar('Apuntaste otra versión de aquella noche en tu Diario.');
     },
-    sigue() { avanzar(); }, entendido(x) { S().enc.f[x] = true; pintar(); },
+    sigue() { avanzar(); }, entendido(x) { S().enc.f[x] = true; topo = performance.now(); pintar(); tic(); },
     pagar() { const r = M.pagarSemana(); U.remate = r.rematados; U.rescate = r.rescatado; guardar(); if (!r.ok) { U.modo = 'final'; A.fx('mal'); } else A.fx('caja'); pintar(); },
     dormir() {
       const f = M.terminarDia(); if (f?.tipo === 'mictlan') return aMictlan(); guardar();
       if (f) { U.modo = 'final'; A.fx(f.tipo === 'quiebra' ? 'mal' : 'victoria'); return pintar(); }
-      Object.assign(U, { modo: 'manana', per: true, mismaTab: false, enSubasta: false, ventaSub: null, loc: null, dicho: null, poner: null, mes: 0 }); if (U.tab === 'subasta') U.tab = 'almacen';
+      Object.assign(U, { modo: 'manana', per: true, mismaTab: false, enSubasta: false, dijo: '', loc: null, dicho: null, poner: null, mes: 0 }); if (U.tab === 'subasta') U.tab = 'almacen';
       if (S().hist.cola.length && cuento()) return; pintar();
     },
     preguntaBajar() { U.seguro = 'bajar'; A.fx('trueno'); pintar(); }, mejorNo() { U.seguro = ''; pintar(); }, bajar() { aMictlan(); },
+    esperar() { U.seguro = ''; M.descansar(D.REGLAS.ultimoDia - 6); guardar(); if (S().final) { U.modo = 'final'; A.fx('mal'); return pintar(); } A.fx('cortina'); U.per = true; U.mismaTab = false; pintar(); avisar(`Pasaron las semanas. Ya es el día ${S().dia}.`); },
     carta(k) {
       const r = H.argumentar(k); if (!r) return; U.fin = r.fin || ''; U.habla = true;
       if (r.renglon) { U.animo = U.gesto = 'piensa'; A.fx('trueno'); muerte('muerte-mm', 'h', 500, S().hist.mic.dicho); guardar(); return pintar(); }
@@ -651,10 +734,10 @@
     alFinal() { const t = S().final.tipo; U.modo = 'final'; U.fin = ''; A.fx(t === 'perdido' ? 'mal' : 'victoria'); pintar(); if (t !== 'perdido') confeti(90); },
     infinito() { M.seguirInfinito(); guardar(); Object.assign(U, { modo: 'manana', tab: 'almacen', per: true, epi: false }); pintar(); },
   };
-  /** Mueve la oferta sin repintar toda la pantalla. */
-  function mover(x) {
+  /** Mueve la oferta sin repintar toda la pantalla. Con los botones − y + (paso) siempre cambia algo, aunque al redondear cayera en la misma cifra. */
+  function mover(x, paso) {
     const [a, b] = limitesOferta(), r = M.redondear(x);
-    U.oferta = M.limitar(r === U.oferta ? r + Math.sign(x - r || 1) : r, a, b);
+    U.oferta = M.limitar(paso && r === U.oferta ? r + Math.sign(x - r || 1) : r, a, b);
     alDia();
   }
   /** Pone al día lo que depende de tu oferta. No toca el control que estás usando, para no pelearse con tu mano. */

@@ -19,14 +19,14 @@ globalThis.PANTALLAS_BARRIO = u => {
   const HUELLA = {
     'diario.cap': () => S().hist.pag.length, 'diario.boletas': () => B.hay('boletas') ? B.BOLETAS.map(b => B.boleta(b.id)).join('') : '', 'diario.noche': () => B.hay('boletas') ? S().bar.pis.length : '',
     encargos: () => B.activos().filter(e => B.sirven(e).length).map(e => e.id).join(), vitrina: () => S().inv.filter(cabe).map(i => i.id).join(),
-    subasta: () => S().subasta && !S().subasta.hecha ? 'd' + S().dia : '', enfrente: () => S().bar.riv.ap.length ? M.semana() + '-' + (M.diaSemana() >= 3) : '',
-    'local.decorar': () => B.hay('decorar') ? 'n' + Object.values(B.ESTILOS).filter(e => S().tienda >= e.nivel).length : '', 'local.mudar': () => D.TIENDAS[S().tienda + 1] && M.puedeMudar(S().tienda + 1) === 'ok' ? 't' + S().tienda : '',
+    subasta: () => S().subasta && !S().subasta.hecha && (S().subasta.tipo !== 'venta' || S().subasta.cola || M.libres().length) ? 'd' + S().dia : '', enfrente: () => S().bar.riv.ap.length ? M.semana() + '-' + (M.diaSemana() >= 3) : '',
+    'local.decorar': () => B.hay('decorar') ? 'n' + Object.values(B.ESTILOS).filter(e => S().tienda >= e.nivel).length : '', 'local.mudar': () => { const i = M.proximo(); return i > 0 && (D.TIENDAS[i].reino || M.puedeMudar(i) === 'ok') ? 't' + S().tienda + '-' + i : ''; },
   };
   const punto = k => { const h = HUELLA[k]?.(); return !!h && S().bar.vistas[k] !== h; };
   const puntoTab = k => Object.keys(HUELLA).some(x => (x === k || x.startsWith(k + '.')) && punto(x));
   const visto = k => { if (HUELLA[k]) S().bar.vistas[k] = HUELLA[k](); };
   const tabs = () => [['diario', 'Diario'], B.hay('encargos') && ['encargos', 'Encargos'], ['almacen', 'Bodega'], B.hay('vitrina') && ['vitrina', 'Vitrina'], ['habilidades', 'Mañas'], ['personal', 'Banda'], ['subasta', 'Subasta'],
-    ['banco', 'Banco'], ['local', 'Local'], B.hay('enfrente') && ['enfrente', 'Enfrente'], ['catalogo', 'Lotería']].filter(Boolean).map(([k, t]) => [k, t, U.tab !== k && puntoTab(k)]);
+    ['banco', 'Banco'], ['local', 'Local'], B.hay('enfrente') && !M.enReino() && ['enfrente', 'Enfrente'], ['catalogo', 'Lotería']].filter(Boolean).map(([k, t]) => [k, t, U.tab !== k && puntoTab(k)]);
   /** Una pestaña con partes adentro. l: [clave, nombre, cómo se dibuja] */
   function partida(tab, l) {
     l = l.filter(Boolean); const x = l.find(y => y[0] === U.sub[tab]) || l[0]; U.sub[tab] = x[0]; visto(`${tab}.${x[0]}`);
@@ -34,7 +34,7 @@ globalThis.PANTALLAS_BARRIO = u => {
   }
   /** En qué rincón del mueble estás: cada sección tiene el suyo, y algunas partes también. */
   const RINCON = { 'diario.cap': 'libreta', 'diario.boletas': 'lata', 'diario.noche': 'corcho', 'diario.fechas': 'pared', encargos: 'tendedero', almacen: 'bodega', vitrina: 'vitrina', habilidades: 'manas', personal: 'banda', banco: 'banco', 'local.mudar': 'calle', 'local.decorar': 'calle', 'local.casa': 'casa', enfrente: 'enfrente', 'catalogo.cartas': 'loteria', 'catalogo.logros': 'loteria' };
-  const rincon = () => { const u = S().subasta; return U.tab === 'subasta' ? !u || u.tipo === 'venta' && u.hecha && !U.ventaSub ? 'telon' : 'subasta' : RINCON[U.tab] || RINCON[`${U.tab}.${U.sub[U.tab]}`]; };
+  const rincon = () => { const u = S().subasta; return U.tab === 'subasta' ? !u || u.tipo === 'venta' && !u.cola && (u.hecha || !M.libres().length) ? 'telon' : 'subasta' : RINCON[U.tab] || RINCON[`${U.tab}.${U.sub[U.tab]}`]; };
   /** Lo que alguien contestó en esta pestaña; se queda hasta que cambias de hoja. */
   const dicho = () => U.dicho ? `<p class="dicho ${U.dicho[1] || ''}">${esc(U.dicho[0])}</p>` : '';
 
@@ -46,7 +46,7 @@ globalThis.PANTALLAS_BARRIO = u => {
     firma: ['No se acuerda de su nombre, pero la tabla vieja sí.', 'Ya la traes.'],
     baile: ['Cada fiesta del año le devuelve un paso.', 'Falta la canción.'],
     voz: ['La trae alguien con plumas y muy buen vocabulario.', 'Ya la traes.'],
-    amistad: ['Está en blanco. La prenda solo la puede escribir quien no se atrevió.', 'Ya la traes.'],
+    amistad: ['Ya tienes las dos mitades. La prenda solo la puede escribir quien no se atrevió.', 'Ya la traes.'],
     recuerdos: ['Cada sala de la vitrina le devuelve uno. El tuyo lo guardó para el final.', 'Ya casi.'],
   };
   function boletas() {
@@ -66,8 +66,11 @@ globalThis.PANTALLAS_BARRIO = u => {
     return p.length > 1 ? [false, true].map(junto => `<svg class="${junto ? 'enfr' : ''}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${tramo(junto)}</svg>`).join('') : '';
   };
   function noche() {
-    const s = S(), l = Object.entries(B.PISTAS), n = s.bar.pis.length, ya = s.enc.f.verdad;
-    return `<p class="intro">${ya ? 'Ya sabes lo que pasó. Hay cosas que se entienden mejor la segunda vez.' : `Nadie se acuerda igual. Llevas ${n1(n, 'versión', 'versiones')}, y unas tumban a otras.`}${ya ? ` ${boton('repasar', 'Volver a verlo', { cls: 'chico' })}` : ''}</p>
+    const s = S(), l = Object.entries(B.PISTAS), n = s.bar.pis.length, ya = s.enc.f.verdad, tes = s.bar.tes, arriba = ya && U.vieron;
+    const botones = ya ? ` ${boton('repasar', 'Volver a verlo', { cls: 'chico' })} ${boton('vieron', arriba ? 'Los del barrio' : `Los del más allá${tes.length ? ` (${tes.length})` : ''}`, { cls: 'chico' })}` : '';
+    if (arriba) return `<p class="intro">Se asomaron todos. Te lo cuentan los que te deben un favor.${botones}</p>
+    <div class="corcho vieron">${Object.entries(H.TESTIGOS).map(([id, t], i) => { const si = tes.includes(id), debe = s.hist.favores.includes(id); return `<div class="papelito p${i % 4} ${si ? '' : 'nada'}" style="--g:${[-2, 1.4, -.8, 2, -1.5][i % 5]}deg">${si || debe ? `<b>${nom(id)}</b><p>${si ? t.b : 'Te debe un favor. Falta que te lo cuente.'}</p>` : '<b>¿?</b>'}</div>`; }).join('')}</div>`;
+    return `<p class="intro">${ya ? 'Ya sabes lo que pasó. Hay cosas que se entienden mejor la segunda vez.' : `Nadie se acuerda igual. Llevas ${n1(n, 'versión', 'versiones')}, y unas tumban a otras.`}${botones}</p>
     <div class="corcho">${hilo(l.map(x => x[0]))}${l.map(([id, [quien, t]], i) => {
       const sabe = B.sabe(id), falsa = B.MENTIRA[id] && B.sabe(B.MENTIRA[id]);
       return `<div class="papelito p${i % 4} ${sabe ? '' : 'nada'} ${falsa ? 'falsa' : ''}" style="--g:${[-2, 1.4, -.8, 2, -1.5][i % 5]}deg">${sabe ? `<b>${quien}</b><p>${t}</p>${falsa ? '<i>No fue así</i>' : ''}` : '<b>¿?</b>'}</div>`;
@@ -85,12 +88,12 @@ globalThis.PANTALLAS_BARRIO = u => {
         <div class="cal">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(x => `<u>${x}</u>`).join('')}${'<div></div>'.repeat(hueco)}${celdas.map(marca).join('')}</div>
         <p class="clave"><i class="quin">$</i> Quincena: más gente y paga 8 % más.${B.hay('loteria') ? ' <i class="fri"></i> Lotería, los jueves.' : ''}</p></div>
       <div class="vienen"><h2>Lo que viene</h2>${sig.length ? sig.map(f => `<div class="viene ${f.falta === 0 ? 'hoy' : ''}"><time><b>${f.f.d}</b>${f.f.mes.slice(0, 3)}</time><p><b>${f.n}</b>${f.d}${f.cat ? ` <span class="sube">${D.CATS[f.cat]} +${Math.round((f.por - 1) * 100)} %${f.falta > 3 ? ` desde tres días antes` : ''}.</span>` : ''}</p><em>${f.falta === 0 ? '¡Hoy!' : f.falta === 1 ? 'Mañana' : `En ${f.falta} días`}</em></div>`).join('') : '<p>Ya no hay más fechas en el almanaque de la carnicería.</p>'}
-        <dl class="ritmo">${[B.hay('enfrente') && ['Lunes', B.socios() ? 'Renata cambia su aparador' : 'Renata estrena jugada'], B.hay('loteria') && ['Jueves', 'lotería en la plaza, al cerrar'], ['Sábado', 'subasta'], ['Domingo', 'se pagan las cuentas']].filter(Boolean).map(([a, c]) => `<dt>${a}</dt><dd>${c}</dd>`).join('')}</dl></div></div>`;
+        <dl class="ritmo">${[B.hay('enfrente') && !M.enReino() && ['Lunes', B.socios() ? 'Renata cambia su aparador' : 'Renata estrena jugada'], B.hay('loteria') && ['Jueves', 'lotería en la plaza, al cerrar'], ['Sábado', 'subasta'], ['Domingo', 'se pagan las cuentas']].filter(Boolean).map(([a, c]) => `<dt>${a}</dt><dd>${c}</dd>`).join('')}</dl></div></div>`;
   }
 
   /* ---------- encargos ---------- */
   function encargos() {
-    visto('encargos'); const l = [...B.activos()].sort((a, b) => (a.vence || 9999) - (b.vence || 9999)), e = S().bar.enc, ap = S().bar.riv.ap;
+    visto('encargos'); const l = [...B.activos()].sort((a, b) => (a.vence || 9999) - (b.vence || 9999)), e = S().bar.enc, ap = M.enReino() ? [] : S().bar.riv.ap;
     const carta = x => {
       const dias = x.vence ? x.vence - S().dia : null, it = B.sirven(x).sort((a, b) => B.pagoDe(x, b) - B.pagoDe(x, a)).slice(0, l.length > 3 ? 1 : 2), k = x.ant ? .85 : 1, alla = !it.length && ap.some(i => x.tipo ? i.tipo === x.tipo : D.TIPO[i.tipo].cat === x.cat && i.rareza >= (x.rar || 0));
       return `<article class="enc ${x.esp ? 'boda' : ''} ${dias !== null && dias <= 1 ? 'urge' : ''}"><header>${P.cabeza(x.cara, M.cliente(M.persona(x.cara).id)?.variante || 0, it.length ? 'feliz' : 'normal')}<div><b>${nom(x.cara)}</b><span>${dias === null ? 'Con tantita prisa' : dias <= 0 ? 'Se vence hoy' : dias === 1 ? 'Le queda un día' : `Le quedan ${dias} días`}</span></div></header>
@@ -110,7 +113,7 @@ globalThis.PANTALLAS_BARRIO = u => {
       <div class="salas">${B.SALAS.map(x => {
         const ab = B.abierta(x), ll = B.llena(x.id);
         return `<section class="sala ${ll ? 'llena' : ''} ${ab ? '' : 'tapada'}"><h3>${x.n}</h3><div class="nichos">${x.t.map(t => { const p = B.puestas(x.id).find(y => y.t === t), it = !p && ab && libre(t);
-          return `<button class="nicho ${p ? 'ya' : it ? 'cabe' : ''} ${sel && sel.tipo === t ? 'on' : ''}" data-a="nicho" data-x="${t}" ${p ? `style="--r:${D.RAREZAS[p.r].c}"` : ''} ${ab ? '' : 'disabled'} title="${esc(p ? D.TIPO[t].nombres[Math.min(2, Math.floor(p.r / 2))] : 'Falta: ' + minus(D.TIPO[t].nombres[1]))}">${pieza(t, p?.r)}${it ? '<i>Poner</i>' : ''}</button>`; }).join('')}</div><p>${ab ? x.bt : `Se abre cuando llenes ${x.req} salas.`}</p></section>`;
+          return `<button class="nicho ${p ? 'ya' : it ? 'cabe' : ''} ${sel && sel.tipo === t ? 'on' : ''}" data-a="nicho" data-x="${t}" ${p ? `style="--r:${D.RAREZAS[p.r].c}"` : ''} ${ab ? '' : 'disabled'} title="${esc(p ? D.TIPO[t].nombres[Math.min(2, Math.floor(p.r / 2))] : 'Falta: ' + minus(D.TIPO[t].nombres[1]))}">${pieza(t, p?.r)}${it ? '<i>Poner</i>' : ''}</button>`; }).join('')}</div><p>${ab ? x.bt : `Se abre cuando ${[n < x.req && `llenes ${x.req} salas`, !s.enc.f.verdad && !s.infinito && 'sepas qué pasó aquella noche'].filter(Boolean).join(' y ')}.`}</p></section>`;
       }).join('')}</div>`;
   }
 
@@ -124,7 +127,7 @@ globalThis.PANTALLAS_BARRIO = u => {
       const t = usa ? 'Quitar' : tiene ? 'Poner' : `Comprar (${c$(c)})`, no = tiene ? '' : cerrado ? `Desde ${NIVEL(E.nivel)}` : s.efectivo < c ? 'No te alcanza' : '';
       return `<div class="pza ${usa ? 'on' : ''} ${cerrado && !tiene ? 'cerrada' : ''}" style="--e:${E?.c || '#ffc531'}"><img src="arte/adornos/${r}-${e}.webp" alt=""><p><b>${p[0]}</b>${p[1]}</p><em>${R.d(B.valorDeco(r, e))}</em>${boton('decora', t, { x: `${r},${e}`, cls: usa ? 'chico sec' : 'chico', off: !!no, por: no })}</div>`;
     };
-    return `<div class="decora"><div class="dec-izq"><div class="previa"><div class="esc">${L.tienda(s.tienda)}${L.adornos(d.usa)}</div></div>
+    return `<div class="decora"><div class="dec-izq"><div class="previa"><div class="esc">${L.tienda(M.tienda().arte)}${L.adornos(d.usa)}</div></div>
         <div class="ranuras-d">${Object.entries(B.RANURAS).map(([k, x]) => `<button class="${k === r ? 'on' : ''}" data-a="ran" data-x="${k}"><b>${x.n}</b><span>${d.usa[k] ? B.PIEZAS[d.usa[k]][k][0] : 'Vacío'}</span></button>`).join('')}</div>
         <p class="combo ${com ? 'ya' : ''}">${com ? `<b>¡Estilo completo: ${minus(B.ESTILOS[com].n)}!</b> ${mayus(B.ESTILOS[com].bt.replace('Completo: ', ''))}` : `<b>Si las cuatro cosas combinan, hay premio.</b> ${mayus(Object.values(B.ESTILOS).filter(e => s.tienda >= e.nivel).map(e => `${minus(e.n)}: ${minus(e.bt.replace('Completo: ', '').replace(/\.$/, ''))}`).join('; '))}.`}</p>
         ${Object.values(d.usa).some(Boolean) ? `<dl class="ritmo">${Object.entries(B.RANURAS).filter(([k]) => d.usa[k]).map(([k, x]) => `<dt>${x.n}</dt><dd>${minus(x.d(B.valorDeco(k, d.usa[k])))}</dd>`).join('')}</dl>` : ''}</div>
@@ -134,12 +137,12 @@ globalThis.PANTALLAS_BARRIO = u => {
   /* ---------- el local de enfrente ---------- */
   function enfrente() {
     visto('enfrente'); const s = S(), r = s.bar.riv, so = B.socios(), rel = so ? 'Ya no te vigila: te saluda' : r.rel >= 6 ? 'Ya casi te sonríe' : r.rel >= 3 ? 'Te saluda con la ceja' : r.rel >= 0 ? 'Te vigila por la ventana' : r.rel >= -4 ? 'Te trae entre ojos' : 'Habla de ti con sus maniquíes';
-    const J = B.JUGADAS[r.jug], op = J && r.resp >= 0 ? J.ops[r.resp][0] : '', lleno = M.espacio() <= 0, quiere = i => B.activos().some(e => !B.sirven(e).length && (e.tipo ? e.tipo === i.tipo : e.cat === D.TIPO[i.tipo].cat && i.rareza >= (e.rar || 0))) ? 'Te lo encargaron' : B.faltaTipo(i.tipo) && !s.inv.some(y => y.tipo === i.tipo) ? 'Va en tu vitrina' : '';
-    return `<div class="frente"><div class="fachada"><img src="arte/tienda/enfrente.webp" alt=""><div class="cuerda" title="De quién es la calle"><i style="left:${r.calle}%"></i><span>Renata</span><b>${so ? 'La calle es de los dos: llega uno más cada día' : r.calle >= 72 ? 'La calle es tuya: llega uno más cada día' : r.calle <= 28 ? 'La calle es de ella: te llega uno menos' : r.calle > 50 ? 'La calle se carga hacia ti' : r.calle < 50 ? 'La calle se carga hacia ella' : 'La calle está pareja'}</b><span>Tú</span></div></div>
+    const J = B.JUGADAS[r.jug], op = J && r.resp >= 0 ? M.aqui(J.ops[r.resp][0]) : '', lleno = M.espacio() <= 0, quiere = i => B.activos().some(e => !B.sirven(e).length && (e.tipo ? e.tipo === i.tipo : e.cat === D.TIPO[i.tipo].cat && i.rareza >= (e.rar || 0))) ? 'Te lo encargaron' : B.faltaTipo(i.tipo) && !s.inv.some(y => y.tipo === i.tipo) ? 'Va en tu vitrina' : '';
+    return `<div class="frente"><div class="fachada"><img src="arte/tienda/enfrente.webp" alt=""><div class="cuerda" title="De quién es la clientela"><i style="left:${r.calle}%"></i><span>Renata</span><b>${so ? 'La clientela es de los dos: llega uno más cada día' : r.calle >= 72 ? 'La clientela es tuya: llega uno más cada día' : r.calle <= 28 ? 'La clientela es de ella: te llega uno menos' : r.calle > 50 ? 'La clientela se carga hacia ti' : r.calle < 50 ? 'La clientela se carga hacia ella' : 'La clientela está pareja'}</b><span>Tú</span></div></div>
       ${dicho()}<div class="frente-g"><div class="renata"><div class="ren-c">${P.cabeza('renata', 0, r.rel >= 3 ? 'feliz' : r.rel < -4 ? 'enojo' : 'normal')}<p><b>Renata Garra</b>${rel}</p></div>
-        ${so ? `<p class="hist-r">En medio de la calle cuelga un solo letrero: <b>«Colmillo y Garra»</b>. Quedaron ${r.g} semanas a ${r.p}, y ya nadie lleva la cuenta.</p>` : `<div class="marcador"><div><b>${r.yo}</b>tuyos</div><span>${r.sem ? 'Tratos de esta semana' : 'Empiezan el lunes'}</span><div><b>${r.ella}</b>de ella</div></div>
-        <p class="hist-r">${r.g + r.p ? `Semanas: ganaste ${r.g} y ella ${r.p}. ${r.hist.at(-1)[0] >= r.hist.at(-1)[1] ? 'Esta semana barre ella.' : 'Esta semana barres tú.'}` : 'Quien cierre menos tratos en la semana le barre la banqueta al otro.'}</p>`}
-        ${J && !so ? `<div class="jug"><b>Su jugada: ${minus(J.n)}</b><p>${op ? `Le contestaste: ${minus(op)}.` : 'Hoy pasa a presumírtela. Ve pensando qué le contestas.'}</p></div>` : ''}</div>
+        ${so ? `<p class="hist-r">En la esquina donde empezaron cuelga un solo letrero: <b>«Colmillo y Garra»</b>. Quedaron ${r.g} semanas a ${r.p}, y ya nadie lleva la cuenta.</p>` : `<div class="marcador"><div><b>${r.yo}</b>tuyos</div><span>${r.sem ? 'Tratos de esta semana' : 'Empiezan el lunes'}</span><div><b>${r.ella}</b>de ella</div></div>
+        <p class="hist-r">${r.g + r.p ? `Semanas: ganaste ${r.g} y ella ${r.p}. ${r.hist.at(-1)[0] >= r.hist.at(-1)[1] ? 'Esta semana barre ella.' : 'Esta semana barres tú.'}` : 'Quien cierre menos tratos en la semana le barre su lado al otro.'}</p>`}
+        ${J && !so ? `<div class="jug"><b>Su jugada: ${minus(M.aqui(J.n))}</b><p>${op ? `Le contestaste: ${minus(op)}.` : 'Hoy pasa a presumírtela. Ve pensando qué le contestas.'}</p></div>` : ''}</div>
       <div class="aparador"><h2>Su aparador <small>${so ? 'Precio de socio. ' : ''}Cambia los lunes y los jueves</small></h2><div class="aps">${r.ap.length ? r.ap.map(i => { const q = quiere(i), no = lleno ? 'No te cabe' : s.efectivo < i.pide ? 'No te alcanza' : ''; return `<div class="ap" style="--r:${tono(i)}"><div class="ap-f">${O.pieza(i, '', true)}${q ? `<i>${q}</i>` : ''}</div><b>${esc(M.nombreObjeto(i))}</b><span>${rareza(i)}, ${minus(D.ESTADOS[i.estado].n)}. Le calculas ${c$(M.estimar(i).centro)}.</span>${boton('comprarE', $(i.pide), { x: i.id, cls: 'chico', off: !!no, por: no })}</div>`; }).join('') : `<p>${r.sem ? 'Ya le compraste todo. Se quedó viendo su aparador vacío, muy orgullosa.' : 'Todavía está acomodando. El lunes abre.'}</p>`}</div></div></div></div>`;
   }
 
@@ -175,7 +178,7 @@ globalThis.PANTALLAS_BARRIO = u => {
       <div class="mesa-r"><div class="olla"><b>${$(j.ayuda ? j.bote * .8 : j.bote)}</b><span>en la olla</span></div>${j.riv.map(r => { const f = falta(r.t, ya); return `<div class="riv-l ${j.fin === r.cara ? 'gano' : ''}">${P.cabeza(r.cara, 0, j.fin === r.cara ? 'feliz' : j.fin ? 'enojo' : f <= 1 ? 'piensa' : 'normal')}<p><b>${nom(r.cara)}</b>${j.fin ? j.fin === r.cara ? '¡Ganó!' : 'Será el otro jueves' : f === 0 ? 'No se ha dado cuenta…' : f === 1 ? 'Le falta una' : `Le faltan ${f}`}</p></div>`; }).join('')}<p class="ayuda-l">${j.ayuda ? 'Tía Fortuna te marca los frijoles.' : 'Toca la carta de tu tabla cuando la canten.'} Con una línea, grita «¡Buenas!».</p></div></div>`;
   }
   let tLot = null;
-  function ticLot() { clearTimeout(tLot); const j = S()?.bar?.lot.j; if (U.modo !== 'loteria' || !U.lotAuto || !j || j.fin || U.lotNueva) return; tLot = setTimeout(() => { if (U.menu || document.hidden) return ticLot(); cantar(); }, j.ayuda ? 2300 : 3300); }
+  function ticLot(ms = 0) { clearTimeout(tLot); const j = S()?.bar?.lot.j; if (U.modo !== 'loteria' || !U.lotAuto || !j || j.fin || U.lotNueva) return; tLot = setTimeout(() => { if (U.menu || document.hidden) return ticLot(); if (CEL.toca?.()) return ticLot(90); cantar(); }, ms || (j.ayuda ? 2300 : 3300)); }
   function cantar() {
     const j = S()?.bar.lot.j; if (!j || j.fin || U.modo !== 'loteria') return; const c = B.canta(); U.lotDice = ''; U.lotNo = null; U.lotSale = true;
     if (c == null) { U.lotAuto = false; guardar(); return pintar(); }
@@ -185,7 +188,7 @@ globalThis.PANTALLAS_BARRIO = u => {
   const ACC = {
     sub(x) { const [t, k] = x.split(','); U.sub[t] = k; U.mismaTab = false; U.dicho = null; A.fx('clic'); pintar(); },
     mes(x) { U.mes = Math.max(0, (U.mes || 0) + +x); A.fx('hoja'); pintar(); },
-    repasar() { S().hist.cola.unshift('cap5'); u.cuento(); },
+    repasar() { S().hist.cola.unshift('cap5'); u.cuento(); }, vieron() { U.vieron = !U.vieron; U.mismaTab = false; A.fx('hoja'); pintar(); },
     entregarE(x) { const [e, i] = x.split(',').map(Number), r = B.entregar(e, i); if (!r) return; U.dicho = [r.t, r.mal ? 'mal' : 'bien']; A.fx(r.mal ? 'enojo' : 'caja'); if (!r.mal) confeti(); guardar(); pintar(); },
     nicho(t) {
       const p = B.puestas(B.deSala(t).id).find(x => x.t === t), it = !p && S().inv.filter(i => i.tipo === t && cabe(i)).sort((a, b) => M.valorAparente(a) - M.valorAparente(b))[0]; U.dicho = null;

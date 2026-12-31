@@ -1,5 +1,5 @@
 /* Con Colmillo: quién es quién. Una cara = una persona, siempre con el mismo nombre, las mismas mañas y la misma voz.
-   id: [nombre, género, voz, zonas donde vive (0 Barrio, 1 Industrial, 2 Pueblo Mágico, 3 La Torre), mañas, gustos, saludo, al cerrar trato, al enojarse] */
+   id: [nombre, género, voz, zonas donde vive (0 Barrio, 1 Industrial y canales, 2 Pueblo Mágico, 3 La Torre, 4 Tlalocan, 5 Casa del Sol), mañas, gustos, saludo, al cerrar trato, al enojarse] */
 globalThis.GENTE = (() => {
   const T = {
     /* ---------- los de siempre ---------- */
@@ -9,16 +9,16 @@ globalThis.GENTE = (() => {
     punk:         ['La Púas', 'f', 'chava', '01', 'impaciente', 'musica,retro', 'Qué onda. No vengo a hacer amigos.', 'Va. Pero no le digas a nadie que sonreí.', '¡Puro abuso con la banda!'],
     motociclista: ['Osito Mendoza', 'm', 'grandote', '012', 'despistado,platicador', 'musica,deporte', '¿Se puede dejar la moto ahí? Muerde poquito.', '¡Venga ese abrazo!', 'Me acabas de romper el corazón, carnal.'],
     coleccionista:['Valentina Lupa', 'f', 'senora', '123', 'coleccionista,competente', 'historia,arte', 'No toques nada. Yo sí puedo.', 'A mi vitrina, junto a los otros nueve.', 'Qué falta de sensibilidad histórica.'],
-    turista:      ['Míster Brad', 'm', 'gringo', '023', 'despistado', 'arte,historia', '¡Hola, amigo! ¿Este ser típico?', '¡Muy fantástico! ¿Se come?', 'Oh, no, no. Muchos pesos.'],
+    turista:      ['Míster Brad', 'm', 'gringo', '0234', 'despistado', 'arte,historia', '¡Hola, amigo! ¿Este ser típico?', '¡Muy fantástico! ¿Se come?', 'Oh, no, no. Muchos pesos.'],
     mariachi:     ['Juan Plata', 'm', 'galan', '012', 'platicador,desesperado', 'musica', 'Ando ronco, pero con sentimiento.', '¡Ajúa! Esta va por mi cuenta.', 'Me voy, pero cantando.'],
     taquero:      ['Don Trompo', 'm', 'don', '01', 'platicador', 'retro,rarezas', '¿Con todo, joven? Digo… buenas tardes.', '¡Marchando, con copia y con piña!', '¡Ni que estuviera vendiendo suadero!'],
     vieneviene:   ['El Franelas', 'm', 'chavo', '012', 'desesperado,platicador', 'deporte', '¡Viene, viene, viene… ahí!', '¡Quebrándose, jefe!', '¡Pa’trás, pa’trás! ¡Ya me voy!'],
-    danzante:     ['Tonatiuh Flores', 'm', 'galan', '02', 'competente', 'historia', 'Pido permiso a los cuatro rumbos. Y al dueño.', 'Que el Sol te lo devuelva doble.', 'Hasta el caracol se ofendió.'],
-    fifi:         ['Pupé de las Lomas', 'f', 'fresa', '23', 'coleccionista,impaciente', 'joyas,arte', 'O sea, hola. Maximiliano, no lamas el piso.', '¡Ay, qué lindo! Envuélvemelo para regalo.', '¡Qué oso! Vámonos, Maximiliano.'],
-    bruja:        ['Doña Cata, de Catemaco', 'f', 'abuela', '012', 'competente,platicador', 'rarezas,historia', 'Soñé con esta puerta. Le faltaba aceite.', 'Ya estaba escrito, nomás faltaba firmarlo.', 'Que se te voltee la tortilla.'],
-    luchador:     ['Relámpago Negro', 'm', 'grandote', '012', 'coleccionista', 'deporte', '¡El Relámpago no pide permiso! …¿Puedo pasar?', '¡Trato a dos de tres caídas!', '¡Esto lo arreglamos en el ring!'],
+    danzante:     ['Tonatiuh Flores', 'm', 'galan', '0245', 'competente', 'historia', 'Pido permiso a los cuatro rumbos. Y al dueño.', 'Que el Sol te lo devuelva doble.', 'Hasta el caracol se ofendió.'],
+    fifi:         ['Pupé de las Lomas', 'f', 'fresa', '235', 'coleccionista,impaciente', 'joyas,arte', 'O sea, hola. Maximiliano, no lamas el piso.', '¡Ay, qué lindo! Envuélvemelo para regalo.', '¡Qué oso! Vámonos, Maximiliano.'],
+    bruja:        ['Doña Cata, de Catemaco', 'f', 'abuela', '0124', 'competente,platicador', 'rarezas,historia', 'Soñé con esta puerta. Le faltaba aceite.', 'Ya estaba escrito, nomás faltaba firmarlo.', 'Que se te voltee la tortilla.'],
+    luchador:     ['Relámpago Negro', 'm', 'grandote', '0125', 'coleccionista', 'deporte', '¡El Relámpago no pide permiso! …¿Puedo pasar?', '¡Trato a dos de tres caídas!', '¡Esto lo arreglamos en el ring!'],
     estrella:     ['El Rey Billete', 'm', 'chavo', '23', 'coleccionista,impaciente', 'joyas,musica', 'Graba esto: el Rey pisando un local normal.', 'Ponlo en mi cuenta. O en mi canción.', 'Te acabas de quedar fuera del video.'],
-    campesino:    ['Don Chuy Milpas', 'm', 'viejo', '02', 'platicador,competente', 'arte,historia', 'Buenas. Con permiso y sin sombrero.', 'La palabra de uno vale más que el papel.', 'La tierra no se ofende. Yo sí.'],
+    campesino:    ['Don Chuy Milpas', 'm', 'viejo', '024', 'platicador,competente', 'arte,historia', 'Buenas. Con permiso y sin sombrero.', 'La palabra de uno vale más que el papel.', 'La tierra no se ofende. Yo sí.'],
     tamalera:     ['Doña Petra, la de los tamales', 'f', 'senora', '01', 'codicioso', 'retro,arte', 'Le traje uno de verde. Luego lo platicamos.', 'Y llévese el atole, por la amistad.', '¡Pues se queda sin su guajolota!'],
     organillero:  ['Don Cilindro', 'm', 'viejo', '02', 'platicador,desesperado', 'musica,retro', '¿Me coopera pa’ la música?', 'Le toco una completita. Desafinada, pero completita.', 'Me llevo mi música a otra parte.'],
     bolero:       ['El Grasitas', 'm', 'don', '012', 'competente', 'retro,deporte', 'Esos zapatos ya piden auxilio, jefe.', 'Quedó rechinando de limpio el trato.', 'Se le va a notar lo opaco.'],
@@ -38,15 +38,15 @@ globalThis.GENTE = (() => {
     renata:       ['Renata Garra', 'f', 'brava', '', 'competente,codicioso', 'joyas,retro', 'Vengo de enfrente. Del local que sí prende.', '¡Te toca barrer mi banqueta!', '¡Fue suerte! La próxima semana no te salvas.'],
     pinceles:     ['Maestro Pinceles', 'm', 'viejo', '', 'platicador,despistado', 'arte', 'Rótulos, bardas y corazones partidos.', '¡Quedó de revista! De las de antes.', 'Así no se puede trazar.'],
     /* ---------- los recién llegados ---------- */
-    globero:      ['Don Gas', 'm', 'viejo', '02', 'platicador', 'rarezas,arte', 'Agárreme el hilo tantito, que ando ligero.', 'Se va flotando de gusto.', '¡Se me desinfló el ánimo!'],
+    globero:      ['Don Gas', 'm', 'viejo', '025', 'platicador', 'rarezas,arte', 'Agárreme el hilo tantito, que ando ligero.', 'Se va flotando de gusto.', '¡Se me desinfló el ánimo!'],
     payaso:       ['Tachuelita', 'm', 'payaso', '012', 'desesperado,platicador', 'rarezas,musica', '¿Quién quiere a Tachuelita? …Bueno, ¿quién lo fía?', '¡Un aplauso para el trato!', 'Hasta el payaso llora, ¿sabía?'],
     panadero:     ['Don Conchas', 'm', 'don', '012', 'despistado', 'arte,retro', 'Llegó el pan. Y vengo atrás de él.', 'Calientito y con azúcar encima.', 'Ese precio está más duro que el bolillo de ayer.'],
-    marchanta:    ['Doña Azucena', 'f', 'senora', '02', 'codicioso,platicador', 'arte,joyas', '¿Qué le damos, marchante? Digo… ¿qué me da?', 'Y de pilón, una flor.', 'Ya me marchitó la mañana.'],
-    adelita:      ['La Generala Cananas', 'f', 'brava', '023', 'competente,impaciente', 'historia,deporte', 'Descanse. Vengo a pasar revista.', '¡Trato firmado y sin fusilados!', '¡Media vuelta! ¡Ya!'],
+    marchanta:    ['Doña Azucena', 'f', 'senora', '024', 'codicioso,platicador', 'arte,joyas', '¿Qué le damos, marchante? Digo… ¿qué me da?', 'Y de pilón, una flor.', 'Ya me marchitó la mañana.'],
+    adelita:      ['La Generala Cananas', 'f', 'brava', '0235', 'competente,impaciente', 'historia,deporte', 'Descanse. Vengo a pasar revista.', '¡Trato firmado y sin fusilados!', '¡Media vuelta! ¡Ya!'],
     chinelo:      ['El Chinelo de Yautepec', 'm', 'galan', '2', 'platicador', 'musica,arte', 'Brinco, brinco… ¿ya abrieron?', '¡Tres brincos por ese trato!', 'Hasta la barba se me bajó.'],
-    viejito:      ['Tata Keri', 'm', 'viejo', '2', 'platicador,competente', 'musica,historia', 'Ay, mi cintura. Pero bailando no me duele.', 'Bien zapateado, muchacho.', 'Me canso de estar parado, no de decir que no.'],
-    tecuan:       ['El Tecuán de Guerrero', 'm', 'grandote', '2', 'impaciente', 'historia,arte', '¡Grrr! …Perdón, es la máscara.', 'El tigre queda satisfecho.', '¡El tigre se fue con hambre!'],
-    volador:      ['El Volador de Papantla', 'm', 'galan', '2', 'despistado', 'historia,musica', '¿Vengo de cabeza o es el mundo?', 'Trece vueltas y cerramos.', 'Desde arriba se veía mejor precio.'],
+    viejito:      ['Tata Keri', 'm', 'viejo', '24', 'platicador,competente', 'musica,historia', 'Ay, mi cintura. Pero bailando no me duele.', 'Bien zapateado, muchacho.', 'Me canso de estar parado, no de decir que no.'],
+    tecuan:       ['El Tecuán de Guerrero', 'm', 'grandote', '24', 'impaciente', 'historia,arte', '¡Grrr! …Perdón, es la máscara.', 'El tigre queda satisfecho.', '¡El tigre se fue con hambre!'],
+    volador:      ['El Volador de Papantla', 'm', 'galan', '25', 'despistado', 'historia,musica', '¿Vengo de cabeza o es el mundo?', 'Trece vueltas y cerramos.', 'Desde arriba se veía mejor precio.'],
     minero:       ['Don Pico, de Real del Monte', 'm', 'don', '12', 'competente', 'joyas,rarezas', 'Traigo tierra hasta en el apellido.', 'Eso es dar con la veta.', 'Aquí no hay más que piedra.'],
     vecina:       ['Doña Tuper', 'f', 'senora', '0', 'platicador', 'retro', 'No vengo a chismear. Pero ¿ya supo?', 'Y me regresa el tóper, ¿eh?', '¡Se lo voy a contar a toda la cuadra!'],
     godin:        ['El Godínez', 'm', 'chavo', '013', 'impaciente,desesperado', 'retro,deporte', 'Tengo de una a dos para esto. Y para comer.', 'Lo meto en la caja chica.', 'Lo voy a poner en copia a mi jefe.'],
@@ -54,10 +54,10 @@ globalThis.GENTE = (() => {
     novia:        ['Dulce, la plantada', 'f', 'chava', '012', 'desesperado', 'joyas,arte', '¿No ha entrado aquí un señor de traje… corriendo?', 'Tú sí cumples lo que prometes.', 'Otro más que me deja vestida.'],
     luchadora:    ['La Viuda de Plata', 'f', 'brava', '012', 'coleccionista,impaciente', 'deporte,joyas', 'Enviudé tres veces. Dos fueron en el ring.', '¡Uno, dos, tres! ¡Ganaste!', '¡Te salvó la campana!'],
     sonidero:     ['Sonido Guajolotrón', 'm', 'payaso', '01', 'platicador', 'musica,retro', '¡Un saludo para el que está leyendo esto!', '¡Se va, se va, se va con saludos para tu mamá!', '¡Le bajo al volumen y me voy!'],
-    influencer:   ['La Kimmy', 'f', 'fresa', '23', 'coleccionista,despistado', 'joyas,rarezas', 'Hola, mis amores, estamos en un lugar súper vintage.', '¡Link en la descripción!', 'Cero estética. Cancelado.'],
-    repartidor:   ['Brayan', 'm', 'chavo', '013', 'impaciente', 'deporte,retro', 'Su pedido va en camino. Mientras, le vendo algo.', 'Cinco estrellas, por fa.', 'Ya se me enfrió la hamburguesa.'],
+    influencer:   ['La Kimmy', 'f', 'fresa', '235', 'coleccionista,despistado', 'joyas,rarezas', 'Hola, mis amores, estamos en un lugar súper vintage.', '¡Link en la descripción!', 'Cero estética. Cancelado.'],
+    repartidor:   ['Brayan', 'm', 'chavo', '0135', 'impaciente', 'deporte,retro', 'Su pedido va en camino. Mientras, le vendo algo.', 'Cinco estrellas, por fa.', 'Ya se me enfrió la hamburguesa.'],
     portero:      ['El Milagros', 'm', 'chavo', '01', 'despistado,desesperado', 'deporte', 'Atajé dos penales… en total, en mi carrera.', '¡Golazo! Digo… ¡atajada!', '¡Fuera de lugar!'],
-    boxeador:     ['Kid Nocaut', 'm', 'grandote', '01', 'despistado', 'deporte', '¿Qué round es?', '¡Nocaut técnico!', 'Me tiró la toalla, ¿verdad?'],
+    boxeador:     ['Kid Nocaut', 'm', 'grandote', '015', 'despistado', 'deporte', '¿Qué round es?', '¡Nocaut técnico!', 'Me tiró la toalla, ¿verdad?'],
     monja:        ['Sor Presa', 'f', 'abuela', '02', 'codicioso', 'historia,arte', 'Traigo rompope. Y paciencia, pero menos.', 'Bendecido y con recibo.', 'Voy a rezar por usted. Mucho.'],
     cura:         ['El padre Limosnas', 'm', 'viejo', '02', 'codicioso,platicador', 'historia,arte', 'Dios lo ve todo. Yo nomás veo los precios.', 'Vaya en paz. Y vuelva con cambio.', 'De penitencia, me sube la oferta.'],
     chef:         ['Chef Mole', 'm', 'catrin', '23', 'competente,impaciente', 'arte,rarezas', 'Esto huele a treinta y dos ingredientes.', 'Emplatado y servido.', '¡Le falta sal a esta oferta!'],
@@ -66,44 +66,49 @@ globalThis.GENTE = (() => {
     doctora:      ['La Dra. Jeringa', 'f', 'senora', '123', 'competente,impaciente', 'historia,joyas', '¿Dónde le duele? ¿En la cartera?', 'Tómese una ganancia cada ocho horas.', 'Este trato ya no tiene pulso.'],
     barrendero:   ['Don Escobedo', 'm', 'viejo', '0123', 'platicador', 'rarezas,retro', 'Lo que la gente tira… ni se imagina.', 'Quedó limpio el asunto.', 'Barro, pero no me dejo.'],
     velador:      ['Don Lechuza', 'm', 'viejo', '1', 'despistado', 'retro,rarezas', '¿Es de día? Con razón veo.', 'Yo ni vi ni oí. Pero sí cobré.', 'Mejor me voy a dormir. Es un decir.'],
-    wixarika:     ['Haiyira, maestro de la chaquira', 'm', 'galan', '23', 'competente,codicioso', 'arte,historia', 'Cada cuenta lleva su camino. Y su precio.', 'Va con respeto, de los dos lados.', 'El trabajo de seis meses no se malbarata.'],
-    corredora:    ['Siríame', 'f', 'chava', '2', 'impaciente,competente', 'deporte,arte', 'Vengo corriendo. Desde la sierra.', 'Bien. Y sin sudar.', 'Ya voy tarde: me faltan cien kilómetros.'],
+    wixarika:     ['Haiyira, maestro de la chaquira', 'm', 'galan', '235', 'competente,codicioso', 'arte,historia', 'Cada cuenta lleva su camino. Y su precio.', 'Va con respeto, de los dos lados.', 'El trabajo de seis meses no se malbarata.'],
+    corredora:    ['Siríame', 'f', 'chava', '25', 'impaciente,competente', 'deporte,arte', 'Vengo corriendo. Desde la sierra.', 'Bien. Y sin sudar.', 'Ya voy tarde: me faltan cien kilómetros.'],
     candidato:    ['El Lic. Promesas', 'm', 'catrin', '0123', 'codicioso,platicador', 'arte,deporte', 'Le prometo que hoy sí le compro.', 'Se lo firmo ante notario. Cuando gane.', 'Esto es culpa de la administración pasada.'],
-    cripto:       ['Iker Tokens', 'm', 'chavo', '3', 'despistado,impaciente', 'rarezas,joyas', '¿Aceptas colmicoin? Va a subir. Te lo juro.', 'Bro, acabas de comprar el futuro.', 'Quédate pobre, bro. Yo diversifico.'],
+    cripto:       ['Iker Tokens', 'm', 'chavo', '35', 'despistado,impaciente', 'rarezas,joyas', '¿Aceptas colmicoin? Va a subir. Te lo juro.', 'Bro, acabas de comprar el futuro.', 'Quédate pobre, bro. Yo diversifico.'],
     poeta:        ['El Vate Melancolías', 'm', 'galan', '02', 'desesperado,platicador', 'arte,musica', 'Oh, mostrador… frontera entre el hambre y yo.', 'Rima con «gracias», casi.', 'Me hieres. Lo voy a usar en un soneto.'],
     mago:         ['El Gran Fiascini', 'm', 'payaso', '012', 'despistado', 'rarezas,retro', '¡Nada por aquí, nada por…! ¿Y mi paloma?', '¡Y… el dinero desaparece!', 'Ahora me ve… y ahora también, qué coraje.'],
     relojero:     ['Don Segundo Minuto', 'm', 'viejo', '0123', 'competente,platicador', 'joyas,retro', 'Llega usted tarde. O yo vengo temprano.', 'Justo a tiempo.', 'Se le acabó la cuerda, joven.'],
-    jarocho:      ['Don Huachinango, de Alvarado', 'm', 'costeno', '02', 'platicador', 'musica,rarezas', '¡Ay, chamaco, qué calor tan sabroso!', '¡Eso, mi rey! ¡Échele limón!', '¡Me lleva la que me trajo!'],
+    jarocho:      ['Don Huachinango, de Alvarado', 'm', 'costeno', '024', 'platicador', 'musica,rarezas', '¡Ay, chamaco, qué calor tan sabroso!', '¡Eso, mi rey! ¡Échele limón!', '¡Me lleva la que me trajo!'],
     taxista:      ['El Ruletero', 'm', 'don', '013', 'platicador,codicioso', 'retro,deporte', '¿A dónde lo llevo? Ah, no. Ahora vendo yo.', 'Sin taxímetro, pero derecho.', 'Por ahí no voy, jefe.'],
     metalero:     ['El Necro de Neza', 'm', 'grandote', '01', 'coleccionista', 'musica,rarezas', 'LA OSCURIDAD ME ENVÍA. Y mi mamá, por el mandado.', 'QUE ARDA EL TRATO. Gracias.', 'ME VOY AL ABISMO. En la línea A.'],
-    mezcalera:    ['Doña Espadín', 'f', 'abuela', '2', 'competente,platicador', 'rarezas,arte', 'Para todo mal, mezcal. Para lo demás, ya veremos.', 'Y para todo bien, también.', 'Con ese precio, ni borracha.'],
-    apicultora:   ['Doña Melipona', 'f', 'senora', '2', 'platicador', 'arte,rarezas', 'No se mueva. Trae una en la oreja.', 'Dulce y sin piquete.', 'Mis abejas ya se pusieron nerviosas.'],
+    mezcalera:    ['Doña Espadín', 'f', 'abuela', '24', 'competente,platicador', 'rarezas,arte', 'Para todo mal, mezcal. Para lo demás, ya veremos.', 'Y para todo bien, también.', 'Con ese precio, ni borracha.'],
+    apicultora:   ['Doña Melipona', 'f', 'senora', '24', 'platicador', 'arte,rarezas', 'No se mueva. Trae una en la oreja.', 'Dulce y sin piquete.', 'Mis abejas ya se pusieron nerviosas.'],
     afilador:     ['El Afilador', 'm', 'don', '012', 'competente', 'historia,retro', 'Si me oye silbar, sacuda la cartera.', 'Quedó finito el filo.', 'Se le fue el filo a la plática.'],
     chamaco:      ['El Pecas', 'm', 'nino', '01', 'despistado,impaciente', 'rarezas,deporte', '¡Yo no rompí nada! …¿Me vende eso?', '¡Sale! ¡Pero no le diga a mi mamá!', '¡Es que no es justo!'],
     momia:        ['Don Momio, de Guanajuato', 'm', 'viejo', '2', 'platicador', 'historia,arte', 'Perdone la facha. Llevo así desde 1865.', 'Me conservo gracias a tratos como este.', 'Me deja usted en los huesos.'],
     chupacabras:  ['«Licenciado Cabrera»', 'm', 'grandote', '12', 'despistado,desesperado', 'rarezas', 'Soy un licenciado normal. ¿Vende cabras?', 'Muy bien. Haremos… contrato… normal.', '¡Beeee! Digo… ¡bah!'],
     tubas:        ['El Tubas', 'm', 'norteno', '12', 'platicador', 'musica', '¡Pum, pum, pum! Perdón: es que así saludo.', '¡Arriba la banda y arriba usted!', '¡Le soplo a otra cosa!'],
     pachuco:      ['El Pachuco Pantera', 'm', 'galan', '013', 'coleccionista,platicador', 'musica,joyas', 'Ese, mi carnal. Cáigase cadáver con el precio.', 'Ya estás, ya vas, ya dijiste.', 'Me borro, mi buen, me borro.'],
-    buzo:         ['El Buzo de Zihua', 'm', 'costeno', '23', 'despistado,platicador', 'rarezas,joyas', 'Glup. Perdón, traigo agua en el casco.', '¡Eso salió de lo hondo!', 'Con esa oferta me hundo.'],
+    buzo:         ['El Buzo de Zihua', 'm', 'costeno', '234', 'despistado,platicador', 'rarezas,joyas', 'Glup. Perdón, traigo agua en el casco.', '¡Eso salió de lo hondo!', 'Con esa oferta me hundo.'],
     mimo:         ['Silvano, mimo de Coyoacán', 'm', '', '23', 'impaciente', 'arte', '', '', ''],
     santa:        ['El Santa de la Alameda', 'm', 'grandote', '03', 'platicador,desesperado', 'rarezas,arte', '¡Jo, jo, jo! Fuera de temporada también se come.', '¡A la lista de los buenos!', 'Carbón. Le va a tocar carbón.'],
     /* ---------- dioses, espantos y difuntos ---------- */
-    tlaloc:          ['Tláloc', 'm', '', '', 'competente', 'historia'],
-    quetzalcoatl:    ['Quetzalcóatl', 'm', '', '', 'competente', 'historia'],
-    ehecatl:         ['Ehécatl', 'm', '', '', 'impaciente', 'historia'],
+    tlaloc:          ['Tláloc', 'm', '', '4', 'competente', 'historia', 'Perdón por la lluvia. Es que vivo aquí.', 'Trato hecho. Te mando un aguacero de regalo.', '¡Se me está nublando!'],
+    quetzalcoatl:    ['Quetzalcóatl', 'm', '', '5', 'competente', 'historia', 'Dije que volvía. Ya ves que sí cumplo.', 'Trato hecho. Luego vuelvo.', '¡Me voy! Y esta vez no digo cuándo regreso.'],
+    ehecatl:         ['Ehécatl', 'm', '', '5', 'impaciente', 'historia', '¡Fiuuu! Otra vez entré sin tocar.', '¡Soplado y sellado!', '¡Voy a dar un portazo!'],
     mictlantecuhtli: ['Mictlantecuhtli', 'm', '', '', 'competente', 'historia'],
     mictecacihuatl:  ['Mictecacíhuatl', 'f', '', '', 'platicador', 'historia'],
     xolotl:          ['Xólotl', 'm', '', '', 'despistado', 'historia'],
     tezcatlipoca:    ['Tezcatlipoca', 'm', '', '', 'competente', 'historia'],
-    huitzilopochtli: ['Huitzilopochtli', 'm', '', '', 'impaciente', 'historia'],
-    xochiquetzal:    ['Xochiquétzal', 'f', '', '', 'coleccionista', 'arte'],
-    llorona:         ['La Llorona', 'f', '', '', 'desesperado', 'historia'],
+    huitzilopochtli: ['Huitzilopochtli', 'm', '', '5', 'impaciente', 'historia', '¡Buenos días! Aquí siempre son buenos días.', '¡Victoria! Para los dos.', '¡Esto es la guerra!'],
+    xochiquetzal:    ['Xochiquétzal', 'f', '', '5', 'coleccionista', 'arte', 'Qué pálido estás. Se ve que no te dan sol.', 'Qué trato tan bonito. Va a florear.', '¡Se me cayó un pétalo del coraje!'],
+    llorona:         ['La Llorona', 'f', '', '4', 'desesperado', 'historia', 'Hoy no vengo a llorar. Bueno, tantito.', 'Ay, qué bonito trato. Ya voy a llorar.', '¡Aaaaay, mis preciooos!'],
     charronegro:     ['El Charro Negro', 'm', '', '', 'codicioso', 'joyas'],
-    nahual:          ['El Nahual', 'm', '', '', 'platicador', 'rarezas'],
+    nahual:          ['El Nahual', 'm', '', '4', 'platicador', 'rarezas', 'Buenas. Hoy vengo de persona, para no asustar.', 'Quedamos como gente decente.', '¡Ya hasta me salió el colmillo!'],
     luzbel:          ['Luzbel', 'm', '', '', 'codicioso,competente', 'musica'],
-    chaneque:        ['Un chaneque', 'm', '', '', 'platicador', 'rarezas'],
+    chaneque:        ['Un chaneque', 'm', '', '4', 'platicador', 'rarezas', 'Ji, ji. Te escondí una cosa y no te digo cuál.', '¡Hecho! Y te devuelvo la pluma.', '¡Ya no juego!'],
     anselmo:         ['Don Anselmo Colmillo', 'm', '', '', 'competente', 'historia'],
     gato:            ['El Licenciado', 'm', '', '', 'competente', 'historia'],
+    /* ---------- los del Tlalocan y la Casa del Sol ---------- */
+    ajolote:         ['Lolo, el ajolote', 'm', '', '4', 'despistado', 'rarezas,historia', 'Hola. Tengo cuatrocientos años y todavía no crezco.', '¡Sale! Y si se me cae una mano, luego me crece otra.', 'Ya se me pusieron rojas las branquias. Y no es pena.'],
+    ajolota:         ['Doña Chinampa', 'f', '', '4', 'platicador,codicioso', 'arte,retro', 'Traigo la verdolaga fresca y el chisme también.', 'Quedamos. Y si llueve, la culpa es del patrón.', '¡Con ese precio no compra ni un renacuajo!'],
+    colibri:         ['Cabo Chuparrosa', 'm', '', '5', 'impaciente,competente', 'joyas,deporte', 'Buenas. Fui guerrero, me morí y ahora peso tres gramos.', '¡Hecho! ¿No tendrá tantita agua con azúcar?', '¡Con este pico he tumbado a más grandes!'],
+    colibria:        ['Sargenta Chupamirto', 'f', '', '5', 'codicioso', 'historia,arte', 'Aquí siempre es mediodía. Se le va a quemar la nariz.', 'Quedamos. Y a la sombra, si encuentra una.', '¡Le voy a dar con el escudo!'],
   };
   /* lo que dice cada quien mientras regatea, sin precio: [lo piensa, se la pelea, ya casi cede, se ofende]. Sirve igual si vende, si compra o si empeña.
      Son grabaciones: si cambias una, hay que volver a grabarla (herramientas/voces.py). */
@@ -182,6 +187,18 @@ globalThis.GENTE = (() => {
     tubas: ['Pum… pum… lo estoy pensando.', '¡Échele aire, échele aire!', '¡Ya mero entra el coro!', '¡No, compa! ¡Me sacó el aire!'],
     pachuco: ['Calmantes montes, mi buen.', 'Nel, pastel. …Bueno, tantito.', 'Ya nos vamos acoplando, carnal.', '¡Chale! ¡Eso no es de carnales!'],
     buzo: ['Glup… deje salgo a respirar.', 'Hay que ir más hondo.', 'Ya veo tierra. ¿O es un tiburón?', '¡Ay! ¡Me mordió un cangrejo!'],
+    tlaloc: ['Lo pienso en lo que cae un rayo.', 'Mmm… chispea, pero no llueve.', 'Ya se asoma el arcoíris.', '¡Truenos! ¡Eso sí me cayó mal!'],
+    quetzalcoatl: ['Estoy pensando. Me tardo unos siglos, nada más.', 'Eso tiene plumas, pero no vuela.', 'Ya casi aterrizamos.', '¡Por mis plumas! ¡Eso no!'],
+    ehecatl: ['Fiuuu… deja agarro aire.', 'Eso está muy flojito. Sóplale más fuerte.', 'Ya cambió el viento, ya cambió.', '¡Uy, no! ¡Eso se lo lleva el aire!'],
+    huitzilopochtli: ['¡A mí nadie me gana! Déjame pensarlo.', '¡Más fuerte, que no te oyen los de abajo!', '¡Ya casi sale el Sol!', '¡Afrenta! ¡Eso es una afrenta!'],
+    xochiquetzal: ['Despacito, que las flores no corren.', 'A esa cifra le falta perfume.', 'Ya está abriendo el botón.', '¡Qué grosería! ¡Y frente a las flores!'],
+    llorona: ['Déjame pensarlo entre suspiros.', 'No me hagas llorar, que se inunda.', 'Ay… ya casi me consuelas.', '¡Aaaaay! ¡Qué dolor de oferta!'],
+    nahual: ['Me rasco la oreja y lo pienso.', 'Mejórele, que hoy hay luna llena.', 'Ya casi ladro de gusto.', '¡Guau! Digo… ¡ni hablar!'],
+    chaneque: ['Ji, ji… estoy pensando una travesura.', 'Mejor lo echamos a la suerte.', '¡Caliente, caliente! ¡Te vas acercando!', '¡Ash! ¡Te voy a esconder los zapatos!'],
+    ajolote: ['Espérame, lo pienso debajo del agua.', 'Con calma. Yo llevo siglos sin prisa.', 'Ya siento que nos lleva la corriente.', '¡No, no! ¡Se me encogió la cola!'],
+    ajolota: ['Deje lo consulto con las ranas.', 'No me le eche tanta agua al caldo.', 'Ya va subiendo el nivel, ya va subiendo.', '¡Uy, no! ¡Ahí se hunde hasta el más vivo!'],
+    colibri: ['Rápido, que el corazón me late mil veces por minuto.', 'No me haga dar otra vuelta a la flor.', 'Ya huele a miel, ya huele a miel.', '¡No! ¡Se me erizó hasta la última pluma!'],
+    colibria: ['Lo pienso al sol, porque sombra no hay.', 'Le falta calor a esa cifra. Está tibia.', 'Ya casi hierve el trato.', '¡Ah, no! ¡Eso sí fue una quemada!'],
     santa: ['Déjeme reviso la lista dos veces.', 'Ándele, que los renos están en doble fila.', 'Jo, jo… ya casi es Navidad.', '¡Jo, jo, jo… no!'],
   };
   // quién sirve para qué chamba, si anda buscando
@@ -199,10 +216,18 @@ globalThis.GENTE = (() => {
     cazador: ['volador', 'corredora', 'adelita', 'buzo'],
   };
   const FAMA = { chupacabras: 2, momia: 1, mimo: 2 };              // no se aparecen con cualquiera
-  const PUJAN = ['coleccionista', 'ricachon', 'cripto', 'estrella', 'fifi', 'candidato', 'chef', 'luchadora', 'pachuco', 'catrina', 'norteno', 'metalero'];
+  const PUJAN = ['coleccionista', 'ricachon', 'cripto', 'estrella', 'fifi', 'candidato', 'chef', 'luchadora', 'pachuco', 'catrina', 'norteno', 'metalero', 'relojero', 'ropavejero', 'sonidero', 'abuelo', 'luchador', 'influencer', 'marchanta', 'doctora'];
   const ROPA = { punk: 2, turista: 2, mariachi: 2, danzante: 2, fifi: 2, bruja: 2 };   // quienes tienen otra muda de ropa
   const P = {};
   for (const [id, [n, g, voz, z, r, gu, s = '', t = '', e = '']] of Object.entries(T)) P[id] = { id, n, g, voz, z, rasgos: r.split(','), gustos: gu.split(','), s, t, e, dichos: DICHOS[id] || null, ropa: ROPA[id] || 1, fama: FAMA[id] || 0 };
-  const CLIENTELA = Object.keys(P).filter(id => P[id].z);
-  return { P, CHAMBA, PUJAN, CLIENTELA };
+  const CLIENTELA = Object.keys(P).filter(id => /[0-3]/.test(P[id].z)), pasa = (id, z) => P[id].z.includes(z) || !!MOTIVOS[z]?.[id], pasan = z => Object.keys(P).filter(id => pasa(id, z));   // CLIENTELA: la gente de la ciudad
+  /** Qué anda haciendo la gente del barrio en los reinos: sin motivo, no llegan. Lo cuentan la primera vez que los ves allá.
+      Quien además tiene el reino en su zona puede traer allá sus visitas; los demás solo van de clientes. */
+  const MOTIVOS = {
+    4: { campesino: 'Me vine en la canoa de mi papá. Ella sola se supo el camino.', jarocho: 'Venía siguiendo a un pez muy raro y aquí salí.', buzo: 'Me eché un clavado en Zihua y salí acá.', marchanta: 'Aquí las flores se riegan solas.', bruja: 'Por la laguna de Catemaco se llega en diez minutos.', danzante: 'Vengo a bailar para que llueva. Se ve que sí funciona.', apicultora: 'Mis abejas se vinieron para acá, y yo detrás de ellas.', mezcalera: 'Vengo por agua para los magueyes.', viejito: 'Vine remando desde Pátzcuaro. Salí ayer. Bueno, antier.', turista: 'Yo comprar un tour de tres horas. Ya van dos días.', tecuan: 'En la sierra, los tigres pedimos la lluvia. Grrr… vengo a apartar la mía.',
+      tehuana: 'En el Istmo no llueve. Vengo a hablar con el responsable.', chamaco: 'Vine a pescar un ajolote. Me pescó él a mí.', nervioso: 'Traje paraguas para vender. Soy el único al que se le ocurrió.', vieneviene: 'Aquí acomodo trajineras. ¡Viene, viene…! Ya se hundió.', cura: 'Vine a bendecir el agua. Ya venía bendita.', coleccionista: 'Dicen que aquí hay jade que nadie ha catalogado.', chef: 'Busco una hierba que no salga en ningún menú.', hacker: 'Aquí no llega ninguna señal. Qué descanso.' },
+    5: { volador: 'Me solté del palo más alto y vine a dar hasta acá.', wixarika: 'Vengo a saludar al Sol. Es de la familia.', danzante: 'Me llamo Tonatiuh, como el Sol. Aquí no me cobran la entrada.', adelita: 'Subí a pasarle revista a la tropa.', corredora: 'Agarré la subida y no me di cuenta.', globero: 'Se me pasó la mano con el gas.', influencer: 'Me dijeron que era un roof garden. La luz está divina.', fifi: 'Mi asoleadero de siempre está lleno de gente.', repartidor: 'El pedido decía: último piso, y luego otro más.', luchador: 'Vengo a entrenar con guerreros de verdad.', boxeador: 'Me noquearon y desperté aquí. Al rato me bajo.', cripto: 'Yo iba a la Luna, bro. Me pasé.',
+      chinelo: 'Di un brinco de más y ya no bajé.', norteno: '¿Calor, esto? En Sabinas así amanece en enero.', mariachi: 'Me pidieron serenata en el balcón más alto. Es este.', motociclista: 'Buscaba una carretera sin baches. Pura nube, carnal.', afilador: 'Aquí afilo macanas de guerrero. Son de piedra: cobro doble.', ricachon: 'Vine a comprar una nube. Nadie me sabe decir el precio.', relojero: 'Aquí siempre son las doce. Vine a componer el reloj.', estrella: 'Me dijeron que aquí viven las estrellas. Pues ya llegué.' },
+  };
+  return { P, CHAMBA, PUJAN, CLIENTELA, MOTIVOS, pasa, pasan };
 })();

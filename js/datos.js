@@ -229,28 +229,32 @@ globalThis.DATOS = (() => {
     'el tío que se fue por cigarros', 'un mariachi que se quedó dormido en la serenata', 'la suegra de alguien importante',
   ];
   const SUCESOS = [
-    'el gran apagón del 83', 'la final que terminó en carnitas asadas', 'el robo del tren de las 6:15',
+    'el gran apagón del 85', 'la final que terminó en carnitas asadas', 'el robo del tren de las 6:15',
     'la noche de los tres eclipses', 'el concierto que cerró Insurgentes', 'la inauguración sin inaugurador',
     'el hundimiento de la trajinera «Lupita»', 'la boda de los dos novios', 'la feria del 61', 'el temblor que afinó un piano',
     'los quince años que duraron tres días', 'la posada donde se acabó el ponche',
   ];
 
   // rasgos de los clientes; los porcentajes los usa el motor
+  /* La maña de cada quien. En m está cómo regatea; lo que no diga vale 1 (o 0 en `pronto`):
+     abre: qué tan lejos de su límite empieza · cede: cuánto se mueve cuando tú te mueves · solo: cuánto se mueve aunque tú no te muevas (0 = se planta)
+     pasito: qué parte del hueco tienes que acercarte para que lo cuente como un paso · piel: cuánto le ofende una oferta mala
+     ronda: cuánta paciencia le cuesta cada vuelta · pronto: qué tan fácil dice que sí cuando ya le conviene
+     afloja: cuánto se le cae el límite cada vez que te plantas · nube: qué tan seguido acepta, de distraído, algo que no le convenía */
   const RASGOS = {
-    codicioso:     { n: 'Codo',            d: 'Casi no se mueve de su precio.',            tip: 'Usa tu labia o déjalo ir.' },
-    desesperado:   { n: 'Urgido',          d: 'Necesita la feria hoy mismo.',              tip: 'Aprieta: va a ceder.' },
-    competente:    { n: 'Colmilludo',      d: 'Sabe cuánto vale lo que trae.',             tip: 'Negocia cerca del precio justo.' },
-    despistado:    { n: 'En la luna',      d: 'Lanza precios al ahí se va.',               tip: 'Aquí salen los mejores tratos.' },
-    impaciente:    { n: 'Trae prisa',      d: 'Dejó el coche en doble fila.',              tip: 'Empieza cerca y no alargues.' },
-    platicador:    { n: 'Chismoso',        d: 'Vino a platicar; el trato es pretexto.',    tip: 'Ve poco a poco.' },
-    coleccionista: { n: 'Coleccionista',   d: 'Sobrevalora todo lo que le gusta.',         tip: 'Véndele; no le compres.' },
+    codicioso:     { n: 'Codo',            d: 'Casi no se mueve de su precio.',            tip: 'Usa tu labia o déjalo ir.',            m: { abre: 0.95, cede: 0.42, solo: 0.05, pasito: 0.14, pronto: -0.15 } },
+    desesperado:   { n: 'Urgido',          d: 'Le urge cerrar hoy mismo.',                 tip: 'Aprieta: va a ceder.',                 m: { abre: 0.85, cede: 1.1, solo: 0.9, pasito: 0.1, piel: 0.45, ronda: 0.9, pronto: 0.1, afloja: 0.035 } },
+    competente:    { n: 'Colmilludo',      d: 'Sabe cuánto valen las cosas.',              tip: 'Negocia cerca del precio justo.',      m: { abre: 0.68, cede: 1, solo: 0.05, pasito: 0.12, piel: 1.6, pronto: 0.15 } },
+    despistado:    { n: 'En la luna',      d: 'Lanza precios al ahí se va.',               tip: 'Aquí salen los mejores tratos.',       m: { abre: 1, cede: 1.05, solo: 0.6, pasito: 0.08, piel: 0.65, nube: 0.2 } },
+    impaciente:    { n: 'Trae prisa',      d: 'Dejó el coche en doble fila.',              tip: 'Empieza cerca y no alargues.',         m: { abre: 0.9, cede: 1.35, solo: 0.3, pasito: 0.16, piel: 1.3, ronda: 2, pronto: 0.35 } },
+    platicador:    { n: 'Chismoso',        d: 'Vino a platicar; el trato es pretexto.',    tip: 'Ve poco a poco.',                      m: { abre: 1.15, cede: 0.72, solo: 0.2, pasito: 0.035, piel: 0.8, ronda: 0.42, pronto: -0.1 } },
+    coleccionista: { n: 'Coleccionista',   d: 'Sobrevalora todo lo que le gusta.',         tip: 'Véndele; no le compres.',              m: { abre: 1, cede: 0.95, solo: 0.2, pasito: 0.12, piel: 1.1 } },
   };
-
 
   const HABILIDADES = {
     carisma:     { n: 'Labia',                d: 'Los clientes aguantan más y ceden más.' },
     competencia: { n: 'Ojo de buen cubero',   d: 'Le atinas mejor a cuánto valen las cosas.' },
-    percepcion:  { n: 'Malicia',              d: 'Descubres mañas, piezas piratas y cosas robadas.' },
+    percepcion:  { n: 'Malicia',              d: 'Descubres mañas, piratería, robos y a quien finge.' },
     suerte:      { n: 'Suerte',               d: 'Llega más gente y te toca mejor mercancía.' },
   };
 
@@ -269,17 +273,32 @@ globalThis.DATOS = (() => {
   };
   const SUELDOS = [0, 120, 1100, 9000]; // por semana, según estrellas
 
-  /* Cada local estrena una ventaja y conserva las de los anteriores. */
+  /* Cada local estrena una ventaja y conserva las de los anteriores.
+     id: con esto pregunta el código, nunca con el número · arte: su dibujo (arte/tienda, y su gato en arte/cosas) · cap: el capítulo que abre
+     gente: la zona de quien pasa por ahí, según gente.js (4 es el Tlalocan y 5 la Casa del Sol) · f: música y sonidos · esc: cuánto crece lo que se vende
+     calle: afuera hay banqueta · reino: solo se entra invitado, te lo puedes brincar y su ventaja es de quien de veras puso ahí su puesto */
   const TIENDAS = [
-    { n: 'Puesto de lámina',     zona: 'El Barrio',       costo: 0, renta: 110, inv: 6, cli: 5, emp: 1, banda: [80, 1400],             f: 'barrio',     lema: 'Una lona, dos huacales y el gato. Aquí empezó tu abuelo.', v: 'Trato de barrio', vd: 'la gente te aguanta 10 % más' },
-    { n: 'Local de la esquina',  zona: 'El Barrio',       costo: 2600, renta: 300, inv: 9, cli: 5, emp: 2, banda: [180, 4200],         f: 'barrio',     lema: 'Cuatro paredes, refri de refrescos y un aparador que da a la calle.', v: 'Aparador', vd: 'los que compran pagan 6 % más' },
-    { n: 'Bodega 14',            zona: 'Zona Industrial', costo: 10000, renta: 900, inv: 12, cli: 6, emp: 3, banda: [500, 12000],      f: 'industrial', lema: 'Contenedores, montacargas y lugar para chacharear en serio.', v: 'Taller propio', vd: 'restaurar cuesta la mitad y tarda un día menos' },
-    { n: 'Nave remodelada',      zona: 'Zona Industrial', costo: 36000, renta: 2800, inv: 15, cli: 6, emp: 4, banda: [1300, 34000],    f: 'industrial', lema: 'Ladrillo, neón y un mural que sale en todas las fotos.', v: 'Galería', vd: 'el arte y la música se venden 12 % más caros' },
-    { n: 'Portal de la plaza',   zona: 'Pueblo Mágico',   costo: 140000, renta: 8500, inv: 18, cli: 6, emp: 5, banda: [4000, 100000],  f: 'artistico',  lema: 'Frente al kiosco, con globos, campanas y turistas de cámara al cuello.', v: 'Turistas', vd: 'por lo Raro o mejor pagan 12 % más' },
-    { n: 'Casona colonial',      zona: 'Pueblo Mágico',   costo: 620000, renta: 26000, inv: 22, cli: 7, emp: 6, banda: [11000, 290000], f: 'artistico', lema: 'Patio con fuente, candelabros y una bóveda de virrey.', v: 'Bóveda', vd: 'nadie te roba de noche y los empeños dejan 40 %' },
-    { n: 'Piso 30',              zona: 'La Torre',        costo: 2700000, renta: 80000, inv: 26, cli: 7, emp: 8, banda: [35000, 850000], f: 'torre',    lema: 'La ciudad a tus pies y las monarcas pasando por la ventana.', v: 'Subasta privada', vd: 'hay más subastas y no pagas comisión' },
-    { n: 'Penthouse con alberca', zona: 'La Torre',       costo: 10000000, renta: 240000, inv: 30, cli: 8, emp: 10, banda: [100000, 2500000], f: 'torre', lema: 'Alberca, volcán al atardecer y un jaguar de oro que te mira feo.', v: 'Altar en las alturas', vd: 'los dioses te visitan el doble y salen más piezas legendarias' },
+    { id: 'puesto',    arte: '0', cap: 1, gente: '0', fama: 0, esc: 1,   calle: true, n: 'Puesto de lámina',    zona: 'El Barrio',       costo: 0,       renta: 110,    inv: 6,  cli: 5, emp: 1,  banda: [80, 1400],         f: 'barrio',     lema: 'Una lona, dos huacales y el gato. Aquí empezó tu abuelo.', v: 'Trato de barrio', vd: 'la gente te aguanta 10 % más' },
+    { id: 'esquina',   arte: '1', cap: 1, gente: '0', fama: 1, esc: 1.5, calle: true, n: 'Local de la esquina', zona: 'El Barrio',       costo: 2300,    renta: 280,    inv: 9,  cli: 5, emp: 2,  banda: [180, 4200],        f: 'barrio',     lema: 'Cuatro paredes y un aparador a la calle. Aquí tuvo tu abuelo su negocio grande.', v: 'Aparador', vd: 'los que compran pagan 6 % más' },
+    { id: 'metro',     arte: 'metro', cap: 1, gente: '0', fama: 1, esc: 2.1,          n: 'Local del Metro',     zona: 'El Barrio',       costo: 5200,    renta: 460,    inv: 10, cli: 5, emp: 2,  banda: [320, 7400],        f: 'metro',      lema: 'Bajo tierra, con luz de tubo, azulejo y el tren que hace temblar los focos.', v: 'Hora pico', vd: 'cada día alguien con prisa acepta tu primera oferta, si es justa' },
+    { id: 'bodega',    arte: '2', cap: 2, gente: '1', fama: 2, esc: 3.1, calle: true, n: 'Bodega 14',           zona: 'Zona Industrial', costo: 11000,   renta: 800,    inv: 12, cli: 6, emp: 3,  banda: [560, 13000],       f: 'industrial', lema: 'Contenedores, montacargas y lugar para chacharear en serio.', v: 'Taller propio', vd: 'restaurar cuesta la mitad y tarda un día menos' },
+    { id: 'nave',      arte: '3', cap: 2, gente: '1', fama: 3, esc: 6,   calle: true, n: 'Nave remodelada',     zona: 'Zona Industrial', costo: 27000,   renta: 2100,   inv: 15, cli: 6, emp: 4,  banda: [1250, 32000],      f: 'industrial', lema: 'Ladrillo, neón y un mural que sale en todas las fotos.', v: 'Galería', vd: 'el arte y la música se venden 12 % más caros' },
+    { id: 'canal',     arte: 'canal', cap: 2, gente: '1', fama: 3, esc: 9.5,          n: 'La trajinera',        zona: 'Los Canales',     costo: 75000,   renta: 4300,   inv: 16, cli: 6, emp: 4,  banda: [2600, 66000],      f: 'canal',      lema: 'Tu puesto flota: arco de flores con tu nombre, neblina y clientes que llegan en canoa.', v: 'Escoges canal', vd: 'cada mañana decides: donde más venden, donde más compran o donde sale lo raro' },
+    { id: 'portal',    arte: '4', cap: 3, gente: '2', fama: 4, esc: 16,  calle: true, n: 'Portal de la plaza',  zona: 'Pueblo Mágico',   costo: 210000,  renta: 9000,   inv: 18, cli: 6, emp: 5,  banda: [5200, 130000],     f: 'artistico',  lema: 'Frente al kiosco, con globos, campanas y turistas de cámara al cuello.', v: 'Turistas', vd: 'por lo Raro o mejor pagan 12 % más' },
+    { id: 'casona',    arte: '5', cap: 3, gente: '2', fama: 5, esc: 26,  calle: true, n: 'Casona colonial',     zona: 'Pueblo Mágico',   costo: 560000,  renta: 18000,  inv: 22, cli: 7, emp: 6,  banda: [9500, 240000],     f: 'casona',     lema: 'Patio con fuente, candelabros y una bóveda de virrey.', v: 'Bóveda', vd: 'nadie te roba de noche y los empeños dejan 40 %' },
+    { id: 'tlalocan',  arte: 'tlalocan', cap: 3, gente: '4', fama: 5, esc: 45, reino: true, n: 'El Tlalocan',  zona: 'El reino del agua', costo: 1350000, renta: 38000, inv: 24, cli: 7, emp: 7, banda: [17000, 420000],    f: 'tlalocan',   lema: 'Selva, jade y agua. Nunca deja de llover y a nadie se le ocurre traer paraguas.', v: 'Que escampe', vd: 'el que se enoja no se va: espera a que escampe y te da otra oportunidad' },
+    { id: 'piso30',    arte: '6', cap: 4, gente: '3', fama: 6, esc: 78,               n: 'Piso 30',             zona: 'La Torre',        costo: 3000000, renta: 76000,  inv: 26, cli: 7, emp: 8,  banda: [32000, 800000],    f: 'torre',      lema: 'La ciudad a tus pies y las monarcas pasando por la ventana.', v: 'Subasta privada', vd: 'hay más subastas y no pagas comisión' },
+    { id: 'penthouse', arte: '7', cap: 4, gente: '3', fama: 7, esc: 130,              n: 'Penthouse con alberca', zona: 'La Torre',      costo: 5500000, renta: 130000, inv: 30, cli: 8, emp: 10, banda: [58000, 1450000],   f: 'torre',      lema: 'Alberca, volcán al atardecer y un jaguar de oro que te mira feo.', v: 'Altar en las alturas', vd: 'los dioses te visitan el doble y salen más piezas legendarias' },
+    { id: 'sol',       arte: 'sol', cap: 4, gente: '5', fama: 7, esc: 180, reino: true, n: 'La Casa del Sol',   zona: 'Arriba del último piso', costo: 8500000, renta: 200000, inv: 32, cli: 8, emp: 10, banda: [90000, 2200000], f: 'sol',   lema: 'Siempre es mediodía. Los guerreros llegan hechos colibríes y no dejan propina.', v: 'A plena luz', vd: 'se nota luego luego si una pieza es falsa' },
   ];
+  /** Los ocho locales que había antes de la versión 4: en qué número quedó cada uno y cuánto costaba. */
+  const LOCALES_V3 = [[0, 0], [1, 2600], [3, 10000], [4, 36000], [6, 140000], [7, 620000], [9, 2700000], [10, 10000000]];
+  /** Los tres canales de la trajinera. ven: qué tanto llegan a comprarte · raro: cuánto sube lo raro · gente: clientes de más o de menos. */
+  const CANALES = {
+    venden: { n: 'Más venden',   d: 'Casi todos llegan a venderte algo.', ven: 0.45 },
+    compran: { n: 'Más compran',  d: 'Casi todos llegan a comprarte.', ven: 1.7 },
+    raro:    { n: 'Sale lo raro', d: 'Llega uno menos, pero traen mejores piezas.', ven: 0.9, raro: 1.6, gente: -1 },
+  };
 
   const FAMA = ['Chalán', 'Aprendiz', 'Marchante', 'Regateador', 'Colmilludo', 'Gran Colmilludo', 'Leyenda del barrio'];
   const FAMA_MIN = [0, 4, 9, 14, 20, 27, 34];
@@ -289,10 +308,22 @@ globalThis.DATOS = (() => {
     [-60, 'Rata de dos patas'], [-30, 'Transa'], [-8, 'Medio chueco'], [12, 'Ni fu ni fa'], [35, 'Buena onda'], [65, 'De palabra'], [101, 'Santo patrono'],
   ];
 
+  /* Lo que cambia con la dificultad.
+     mos, la gente del mostrador: ojo (cuánto se equivoca al calcular) · abre (qué tan lejos de su límite empieza) · cede (cuánto se mueve) · solo (qué tanto se mueve aunque repitas tu oferta)
+          pac (paciencia) · pronto (qué tan fácil dice que sí) · finge (qué tan seguido un codo o un colmilludo se guarda que ya casi) · nariz (qué tan seguido un colmilludo reconoce una pirata en tu vitrina) · pirata (cuánta pirata te traen)
+     sub, los que pujan: ojo · lim (hasta dónde llegan) · calma (qué tanto aguantan un salto) · finge · pica (te encarecen una pieza que ya no querían) · pique (qué tan seguido se pica el que va con todo si le saltas) · aguante (cuánto esperan si les pides más) · nariz · suelta (cuánto suben solos en tus ventas)
+     riv, Renata: ritmo (con cuánta gente empieza) · sube (cuánto aprende si le ganas) · baja (cuánto se cansa si gana)
+     plaza: qué tan rápido gritan «¡buenas!» en la lotería · parca: qué tan caro te sale cada reclamo de la Muerte */
   const DIFICULTADES = {
-    facil:   { n: 'Fácil',   d: 'Más lana al inicio y clientes dejados.',     efectivo: 2500, margen: 0.90, gastos: 0.75 },
-    normal:  { n: 'Normal',  d: 'Como la vida: a ratos sí, a ratos no.',                 efectivo: 1500, margen: 1.00, gastos: 1.00 },
-    dificil: { n: 'Difícil', d: 'Poca lana, renta alta y puro gandalla.',     efectivo: 900,  margen: 1.08, gastos: 1.30 },
+    facil:   { n: 'Fácil',   d: 'Más lana al inicio y clientes dejados.',     efectivo: 2500, margen: 0.93, gastos: 0.75, plaza: 0.7, parca: 0.8,
+      mos: { ojo: 1.3, abre: 0.88, cede: 1.15, solo: 0.1, pac: 1.15, pronto: 0.1, finge: 0, nariz: 0.35, pirata: 0.75 },
+      sub: { ojo: 1.5, lim: 0.92, calma: 0.6, finge: 0,    pica: 0,    pique: 0.2,  aguante: 1.5, nariz: 0.35, suelta: 0.88 }, riv: { ritmo: 0.85, sube: 0.05, baja: 0.1 } },
+    normal:  { n: 'Normal',  d: 'Como la vida: a ratos sí, a ratos no.',                 efectivo: 1500, margen: 1.00, gastos: 1.00, plaza: 1, parca: 1,
+      mos: { ojo: 1, abre: 1, cede: 1, solo: 0, pac: 1, pronto: 0, finge: 0.25, nariz: 0.55, pirata: 1 },
+      sub: { ojo: 1,   lim: 1,    calma: 1,   finge: 0.35, pica: 0.15, pique: 0.4,  aguante: 1,   nariz: 0.6,  suelta: 0.80 }, riv: { ritmo: 0.92, sube: 0.07, baja: 0.08 } },
+    dificil: { n: 'Difícil', d: 'Poca lana, renta alta y puro gandalla.',     efectivo: 900,  margen: 1.04, gastos: 1.30, plaza: 1.3, parca: 1.2,
+      mos: { ojo: 0.65, abre: 1.12, cede: 0.85, solo: -0.1, pac: 0.9, pronto: -0.08, finge: 0.6, nariz: 0.75, pirata: 1.25 },
+      sub: { ojo: 0.6, lim: 1.08, calma: 1.4, finge: 0.6,  pica: 0.4,  pique: 0.5,  aguante: 0.75, nariz: 0.85, suelta: 0.76 }, riv: { ritmo: 1, sube: 0.09, baja: 0.065 } },
   };
 
   const INVERSIONES = {
@@ -305,7 +336,7 @@ globalThis.DATOS = (() => {
     { id: 'hamaca',    n: 'Hamaca yucateca',          costo: 3000,     d: 'Para descansar entre regaño y regaño.' },
     { id: 'vocho',     n: 'Vocho con estéreo',        costo: 18000,    d: 'Prende a la primera, si va de bajada.' },
     { id: 'casa',      n: 'Casa con patio y asador',  costo: 160000,   d: 'Ya tienes parientes que no conocías.' },
-    { id: 'lancha',    n: 'Trajinera «La Colmilluda»', costo: 900000,  d: 'Con mariachi, mesa larga y chelas aparte.' },
+    { id: 'lancha',    n: 'Trajinera de puro paseo', costo: 900000,  d: 'Aquí no se trabaja: trae mariachi, mesa larga y chelas aparte.' },
     { id: 'hacienda',  n: 'Hacienda',                 costo: 4000000,  d: 'Incluye agaves y un fantasma muy educado.' },
     { id: 'helicoptero', n: 'Helicóptero',            costo: 12000000, d: 'Para brincarte el Periférico y aun así llegar tarde.' },
   ];
@@ -446,8 +477,11 @@ globalThis.DATOS = (() => {
     ['equipo', 'Ya somos banda', 'Ten 4 empleados al mismo tiempo.'],
     ['subasta', 'A la una, a las dos…', 'Gana una subasta.'],
     ['industrial', 'Olor a aceite', 'Múdate a la Zona Industrial.'],
+    ['canales', 'Con todo y mariachi', 'Pon tu puesto en una trajinera.'],
     ['artistico', 'Turista en tu tierra', 'Múdate al Pueblo Mágico.'],
+    ['tlalocan', 'Llueva o truene', 'Pon tu puesto en el Tlalocan.', 3],
     ['torre', 'Ya eres gente bonita', 'Múdate a La Torre.'],
+    ['sol', 'Más arriba no hay', 'Pon tu puesto en la Casa del Sol.', 4],
     ['respetable', 'Santo patrono', 'Llega a la mejor reputación.'],
     ['criminal', 'Rata de dos patas', 'Llega a la peor reputación.'],
     ['millon', 'Primer millón', 'Alcanza un patrimonio de $1,000,000.'],
@@ -458,27 +492,27 @@ globalThis.DATOS = (() => {
     ['poder', 'Esto se mueve solo', 'Ten un objeto con poder.'],
     ['poder5', 'Ya parece altar', 'Ten 5 objetos con poder al mismo tiempo.'],
     ['limpia', 'Con ruda y con huevo', 'Quítale la maldición a un objeto.'],
-    ['favor', 'Con los de arriba', 'Gánate el favor de un dios.'],
-    ['favor7', 'Compadre de los dioses', 'Junta 7 favores.'],
+    ['favor', 'Con los de arriba', 'Gánate el favor de un dios.', 3],
+    ['favor7', 'Compadre de los dioses', 'Junta 7 favores.', 3],
     ['gente40', 'Todo el barrio', 'Conoce a 40 personas.'],
     ['gente', 'Hasta el gato te saluda', 'Conoce a toda la clientela.'],
-    ['fortuna', 'Con Colmillo', 'Junta los $25,000,000 del pagaré.'],
-    ['fin', 'De ida y vuelta', 'Baja al Mictlán.'],
-    ['barrio', 'El barrio no se empeña', 'Rompe el pagaré de tu abuelo.'],
+    ['fortuna', 'Con Colmillo', 'Junta los $25,000,000 del pagaré.', 2],
+    ['fin', 'De ida y vuelta', 'Baja al Mictlán.', 4],
+    ['barrio', 'El barrio no se empeña', 'Rompe el pagaré de tu abuelo.', 2],
     ['boleta', 'Perdón por la tardanza', 'Devuelve una de las siete boletas.'],
     ['boletas7', 'Cuentas claras', 'Devuelve las siete boletas.'],
-    ['apagon', 'La noche del apagón', 'Descubre qué pasó de verdad aquella noche.'],
-    ['mesa', 'Siempre cabe otra silla', 'Dale a la Muerte un lugar en la mesa.'],
+    ['apagon', 'La noche del apagón', 'Descubre qué pasó de verdad aquella noche.', 2],
+    ['mesa', 'Siempre cabe otra silla', 'Dale a la Muerte un lugar en la mesa.', 5],
     ['encargo10', 'Se lo consigo, jefe', 'Entrega 10 encargos.'],
     ['sala', 'Favor de no recargarse', 'Llena una sala de la vitrina.'],
     ['salas8', 'Museo de barrio', 'Llena las ocho salas de la vitrina.'],
     ['estilo', 'Quedó de revista', 'Completa un estilo en tu local.'],
     ['banqueta', 'Que barra ella', 'Gánale 5 semanas a Renata.'],
-    ['socios', 'Colmillo y Garra', 'Haz las paces con los de enfrente.'],
+    ['socios', 'Colmillo y Garra', 'Haz las paces con los de enfrente.', 3],
     ['volado10', 'Águila o sol', 'Gana 10 volados.'],
     ['loteria3', '¡Buenas!', 'Gana 3 veces la lotería de la plaza.'],
     ['fiestas8', 'De fiesta en fiesta', 'Vive 8 fiestas del barrio.'],
-  ].map(([id, n, d]) => ({ id, n, d }));
+  ].map(([id, n, d, cap = 1]) => ({ id, n, d, cap }));   // cap: hasta ese capítulo se dice qué hay que hacer; antes solo se ve que es secreto (5: hasta lograrlo)
 
   const REGLAS = {
     meta: 25000000,       // patrimonio para ganar por fortuna
@@ -488,7 +522,7 @@ globalThis.DATOS = (() => {
     semanasPrestamo: 5, interes: 0.25,
     semanasInversion: 3,
     interesEmpeno: 0.25,
-    comisionSubasta: 0.10,
+    comisionSubasta: 0.10, topeCompra: 0.64, topeVenta: 1.0, duda: 0.68, salto: 2,
     rareza: [43, 29, 19, 7, 1.7, 0.3],       // de cien clientes que venden, cuántos traen cada rareza
     racha: [9, 30, 95],                      // a los tantos sin ver Raro, Épico o Legendario, el siguiente lo trae
     venta: 1.05, compra: 0.61,               // lo que un cliente normal paga y acepta, contra lo que cree que vale
@@ -496,7 +530,7 @@ globalThis.DATOS = (() => {
     recuperaTienda: 0.6,  // lo que te devuelven del local anterior
   };
 
-  return { RAREZAS, ESTADOS, CATS, TIPOS, MAGICOS, CLASES, PODERES, DUENOS, SUCESOS, RASGOS, HABILIDADES, EMPLEADOS, SUELDOS, TIENDAS, FAMA, FAMA_MIN,
+  return { RAREZAS, ESTADOS, CATS, TIPOS, MAGICOS, CLASES, PODERES, DUENOS, SUCESOS, RASGOS, HABILIDADES, EMPLEADOS, SUELDOS, TIENDAS, LOCALES_V3, CANALES, FAMA, FAMA_MIN,
     TOPE_PRESTAMO, REPUTACION, DIFICULTADES, INVERSIONES, LUJOS, NOTICIAS, RELLENO, PREGUNTAS, LOGROS, REGLAS,
     TIPO: Object.fromEntries([...TIPOS, ...MAGICOS].map(t => [t.id, t])) };
 })();

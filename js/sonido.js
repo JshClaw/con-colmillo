@@ -1,15 +1,17 @@
 /* Con Colmillo: música, calle, voces y efectos. Los efectos se hacen por código; lo demás son archivos locales en audio/. */
 globalThis.SONIDO = (() => {
   const V = globalThis.VOCES || { hay: [], de: {} }, HAY = new Set(V.hay);
-  let ctx = null, maestro = null, abierto = false, pista = null, quiere = '', modo = 'titulo', zona = 'barrio', ultimo = '', afuera = null, hablando = null, toca = Infinity, tLatido = null;
+  let ctx = null, maestro = null, abierto = false, pista = null, quiere = '', modo = 'titulo', zona = 'barrio', ultimo = '', gritado = '', afuera = null, paso = null, cama = null, tPaso = 0, barcas = 0, hablando = null, toca = Infinity, tLatido = null;
   const aj = { efectos: true, musica: true, calle: true, voces: true, volumen: 0.6 };
-  const SEGUN_ZONA = { barrio: 'cumbia', industrial: 'nortena', artistico: 'son', torre: 'bolero' };
-  // lo que suena en la calle y, en su propia lista, quien pasa vendiendo a gritos
-  const CALLE = { barrio: ['camote', 'basura', 'perro', 'afilador', 'camion'], industrial: ['camion', 'perro', 'afilador', 'basura'], artistico: ['camote', 'globos', 'nieves', 'afilador', 'campana'], torre: ['helicoptero', 'camote', 'nieves', 'afilador', 'campana'] };
+  const SEGUN_ZONA = { barrio: 'cumbia', metro: 'metro', industrial: 'nortena', canal: 'canal', artistico: 'son', casona: 'son', tlalocan: 'tlalocan', torre: 'bolero', sol: 'sol' }, REINO = { tlalocan: true, sol: true };
+  // lo que suena afuera del local y, en su propia lista, quien pasa vendiendo a gritos. Desde la Torre se oye lejos
+  const CALLE = { barrio: ['camote', 'basura', 'perro', 'afilador', 'camion'], industrial: ['camion', 'perro', 'afilador', 'basura'], artistico: ['camote', 'globos', 'nieves', 'afilador', 'campana'], torre: ['helicoptero', 'camote', 'nieves', 'afilador', 'campana'], metro: ['torniquete', 'silbato'], canal: ['remos', 'pajaros'], tlalocan: ['ranas', 'truenito', 'pajaros', 'remos'], sol: ['caracol', 'aguila', 'sonajas', 'zumbido'] }; CALLE.casona = CALLE.artistico;
   // medido con ffmpeg: unos ruidos salieron hasta 13 dB más fuertes que otros; con esto se oyen parejos. Igual con las dos canciones más quedas
-  const PAREJO = { camote: .42, afilador: .55, globos: .6, nieves: .6, campana: .8, basura: .85, helicoptero: 1.5 }, QUEDA = { bolero: 1.4, son: 1.15 };
-  const PREGON = { barrio: ['gas', 'fierro', 'tamales', 'pan', 'agua', 'combi', 'periodico'], industrial: ['fierro', 'gas', 'tamales', 'agua', 'combi'], artistico: ['nieves', 'merengues', 'elotes', 'pan', 'loteria', 'periodico'], torre: ['merengues', 'elotes', 'nieves', 'tamales', 'periodico'] };
-  const NUEVOS = ['combi', 'periodico', 'loteria'], existe = x => !NUEVOS.includes(x) || HAY.has('pregon-' + x);
+  const PAREJO = { camote: .42, afilador: .55, globos: .6, nieves: .6, campana: .8, basura: .85, helicoptero: 1.5, silbato: .36, torniquete: .8, remos: 1.2, pajaros: .5, ranas: 1.4, truenito: 1.2, caracol: .72, aguila: .5, sonajas: 1.35, zumbido: 1.5 }, QUEDA = { bolero: 1.4, son: 1.15, metro: .8 }, LEJOS = { torre: .4 };
+  const PREGON = { barrio: ['gas', 'fierro', 'tamales', 'pan', 'agua', 'combi', 'periodico'], industrial: ['fierro', 'gas', 'tamales', 'agua', 'combi'], artistico: ['nieves', 'merengues', 'elotes', 'pan', 'loteria', 'periodico'], torre: ['merengues', 'elotes', 'nieves', 'tamales', 'periodico'], metro: ['periodico', 'vagonero', 'anden'], canal: ['elotes', 'nieves', 'flores', 'antojitos'], tlalocan: [], sol: [] }; PREGON.casona = PREGON.artistico;
+  // lo que se oye siempre en un lugar, y qué tan fuerte
+  const LECHO = { metro: ['metro', .2], canal: ['canal', .15], casona: ['fuente', .1], tlalocan: ['lluvia', .17], sol: ['viento', .14] };
+  const NUEVOS = ['combi', 'periodico', 'loteria', 'vagonero', 'anden', 'flores', 'antojitos'], existe = x => !NUEVOS.includes(x) || HAY.has('pregon-' + x);
   const vol = v => Math.max(0, Math.min(1, v * aj.volumen)), azar = a => a[Math.floor(Math.random() * a.length)];
 
   /* ---------- archivos ---------- */
@@ -19,7 +21,7 @@ globalThis.SONIDO = (() => {
   function carga(src) {
     if (!listo()) return Promise.reject(new Error('sin audio')); let p = cintas.get(src); cintas.delete(src);
     p ??= fetch(src).then(r => { if (!r.ok) throw new Error(src); return r.arrayBuffer(); }).then(b => ctx.decodeAudioData(b)); p.catch(() => cintas.delete(src)); cintas.set(src, p);
-    const cs = [...cintas.keys()].filter(k => k.includes('musica-')); if (cs.length > 2) cintas.delete(cs[0]);   // una canción abierta pesa hasta 17 MB: solo las dos últimas
+    for (const [q, n] of [['musica-', 2], ['fondo-', 1]]) { const cs = [...cintas.keys()].filter(k => k.includes(q)); if (cs.length > n) cintas.delete(cs[0]); }   // una canción abierta pesa hasta 17 MB: solo las dos últimas
     if (cintas.size > 10) cintas.delete(cintas.keys().next().value); return p;
   }
   /** Se maneja igual que un Audio, pero suena por el mismo aparato que los efectos. */
@@ -27,7 +29,7 @@ globalThis.SONIDO = (() => {
     #vol = 1; #pos = 0; #t0 = 0; #buf = null; #nodo = null; #gana = null; #trae;   // privados: el juego le cuelga a cada audio sus propias notas (n, v, k)
     constructor(src) { super(); Object.assign(this, { src, loop: false, paused: true, ended: false, playbackRate: 1 }); this.#trae = carga(src); this.#trae.catch(() => {}); }
     get volume() { return this.#vol; } set volume(v) { this.#vol = v; this.#gana?.gain.setTargetAtTime(v, ctx.currentTime, .012); }
-    get currentTime() { if (this.paused || !this.#nodo) return this.#pos; const t = this.#pos + (ctx.currentTime - this.#t0) * this.playbackRate; return this.loop ? t % this.#buf.duration : Math.min(t, this.#buf.duration); } set currentTime(t) { this.#pos = t; }
+    get duration() { return this.#buf?.duration ?? NaN; } get currentTime() { if (this.paused || !this.#nodo) return this.#pos; const t = this.#pos + (ctx.currentTime - this.#t0) * this.playbackRate; return this.loop ? t % this.#buf.duration : Math.min(t, this.#buf.duration); } set currentTime(t) { this.#pos = t; }
     async play() {
       this.paused = false; try { this.#buf = await this.#trae; } catch (e) { this.paused = true; this.dispatchEvent(new Event('error')); throw e; }
       if (this.paused || this.#nodo) return; const n = this.#nodo = ctx.createBufferSource(), g = this.#gana = ctx.createGain(); n.buffer = this.#buf; n.loop = this.loop; n.playbackRate.value = this.playbackRate; g.gain.value = this.#vol; n.connect(g).connect(ctx.destination);
@@ -43,8 +45,9 @@ globalThis.SONIDO = (() => {
   const NIVEL = 0.42, iba = {};   // iba: en qué segundo se quedó cada canción, para que no empiece siempre igual
   /** Quien habla manda: la música y la calle se agachan para que se entienda. */
   function equilibra(ms = 300) {
-    if (pista) fundir(pista, vol(NIVEL * pista.k * (hablando ? .3 : afuera?.grita ? .38 : 1)), ms);
+    if (pista) fundir(pista, vol(NIVEL * pista.k * (hablando ? .3 : Math.min(afuera?.grita ? .38 : 1, paso?.baja ?? 1))), ms);
     if (afuera) fundir(afuera, vol(afuera.v * (hablando ? .2 : 1)), ms);
+    if (paso) fundir(paso, vol(paso.v * (hablando ? .25 : 1)), ms); if (cama) fundir(cama, vol(cama.v * (hablando ? .4 : 1)), ms);
   }
   function musica() {
     if (!abierto) return;
@@ -60,26 +63,40 @@ globalThis.SONIDO = (() => {
     const fin = () => { if (afuera === a) { afuera = null; equilibra(900); } };
     a.addEventListener('ended', fin); a.addEventListener('error', fin); a.play().then(() => equilibra(350)).catch(fin); return a;
   }
-  const pregon = n => existe(n) && enLaCalle('pregon-' + n, 1.3, true);
-  /** Cada tanto pasa alguien por la calle: el primero, a los pocos segundos de abrir y siempre gritando. Nunca van dos ruidos seguidos sin una voz. */
-  let tocaGrito = true;
+  const pregon = n => existe(n) && enLaCalle('pregon-' + n, 1.3 * (LEJOS[zona] || 1), !LEJOS[zona]);
+  const enCalle = () => abierto && aj.calle && !document.hidden && (modo === 'dia' || modo === 'manana');
+  /** Cada tanto pasa alguien por la calle: el primero, a los pocos segundos de abrir y siempre gritando. Nunca van dos ruidos seguidos sin una voz, salvo donde casi no pasan vendedores (ahí el mismo grito cansaría) o donde no hay ninguno. */
+  let ruidos = 9;
   function ronda() {
-    if (!abierto || !aj.calle || document.hidden || hablando || afuera || !(modo === 'dia' || modo === 'manana') || performance.now() < toca) return;
-    const grita = tocaGrito || Math.random() < .6, l = (grita ? PREGON[zona].filter(existe) : CALLE[zona]).filter(x => x !== ultimo); ultimo = azar(l);
-    grita ? pregon(ultimo) : enLaCalle('calle-' + ultimo, .6 * (PAREJO[ultimo] || 1), false); tocaGrito = !grita;
+    releva(); if (!enCalle() || hablando || afuera || paso || performance.now() < toca) return;
+    const g = PREGON[zona].filter(existe), grita = g.length > 0 && (ruidos >= 4 - Math.min(3, g.length) || g.length > 2 && Math.random() < .6), l = grita ? g : CALLE[zona], otros = l.filter(x => x !== (grita ? gritado : ultimo)), n = azar(otros.length ? otros : l); if (!n) return;
+    if (grita) { pregon(gritado = n); ruidos = 0; } else { enLaCalle('calle-' + (ultimo = n), .6 * (PAREJO[n] || 1) * (LEJOS[zona] || 1), false); ruidos++; }
     toca = performance.now() + 15000 + Math.random() * 15000;
   }
-  function ambiente(m, z) {
+  /** El agua del canal, la lluvia, el murmullo del andén. Cuando se le va a acabar la cinta entra otra igual encima, para que no se note la vuelta. */
+  function lecho() { const [n, v] = enCalle() && LECHO[llueve ? 'tlalocan' : zona] || []; if (cama?.n === n) return; const a = cama; cama = null; if (a) fundir(a, 0, 900, () => a.pause()); if (n) tiende(n, v); }
+  function tiende(n, v) { const a = cama = suena(`audio/fondo-${n}.ogg`); a.n = n; a.v = v; a.volume = 0; a.play().then(() => cama === a && equilibra(1400)).catch(() => { if (cama === a) cama = null; }); }
+  function releva() { const a = cama; if (a && a.duration - a.currentTime < 2.8) { fundir(a, 0, 1500, () => a.pause()); tiende(a.n, a.v); } }
+  /** El tren del andén y la trajinera de los mariachis suenan cuando se ven pasar: avisa su propia animación (estilo.css). Una de cada tres trajineras trae música, y la nuestra se calla mientras. */
+  const PASAN = { tren: () => ['tren', .42, 0, .75], bote: () => barcas++ % 3 ? ['remos', .55, 14000, 1] : ['mariachi', .7, 6800, .1] };
+  function pasa(e) {
+    const p = PASAN[e.animationName]?.(); if (!p) return; const [n, v, tarda, baja] = p; clearTimeout(tPaso);
+    tPaso = setTimeout(() => { if (!enCalle() || paso) return; const a = paso = suena(`audio/calle-${n}.ogg`), fin = () => { if (paso === a) { paso = null; equilibra(1200); } }; a.v = v; a.baja = baja; a.volume = vol(v * (hablando ? .25 : 1)); a.addEventListener('ended', fin); a.addEventListener('error', fin); a.play().then(() => equilibra(1200)).catch(fin); }, tarda);
+  }
+  function seFue() { clearTimeout(tPaso); const a = paso; paso = null; if (a) fundir(a, 0, 500, () => a.pause()); }
+  ['animationstart', 'animationiteration'].forEach(e => document.addEventListener(e, pasa));
+  let llueve = false;
+  function ambiente(m, z, agua = false) {
     const eraCalle = modo === 'dia' || modo === 'manana', esCalle = m === 'dia' || m === 'manana';
-    if (esCalle && !eraCalle) { toca = Math.min(toca, performance.now() + 5000 + Math.random() * 3000); tocaGrito = true; }
-    modo = m; zona = z; quiere = m === 'mictlan' ? '' : m === 'dia' ? SEGUN_ZONA[z] : m === 'manana' || m === 'cierre' || m === 'lamina' ? 'bolero' : 'cucaracha';
+    if (esCalle && !eraCalle) { toca = Math.min(toca, performance.now() + 5000 + Math.random() * 3000); ruidos = 9; } if (!esCalle || zona !== z) seFue();
+    modo = m; zona = z; llueve = agua; lecho(); quiere = m === 'mictlan' ? '' : m === 'dia' || REINO[z] && m !== 'final' ? SEGUN_ZONA[z] : m === 'manana' || m === 'cierre' || m === 'lamina' ? 'bolero' : 'cucaracha';
     if ((pista?.n || '') !== quiere) musica();
     if (m === 'mictlan' && !tLatido) tLatido = setInterval(tambor, 1700); else if (m !== 'mictlan' && tLatido) { clearInterval(tLatido); tLatido = null; }
   }
   /** El navegador solo permite sonar después del primer clic o tecla. */
-  function abrir() { if (abierto) return; abierto = true; musica(); setInterval(ronda, 1000); removeEventListener('pointerdown', abrir); removeEventListener('keydown', abrir); }
+  function abrir() { if (abierto) return; abierto = true; musica(); lecho(); setInterval(ronda, 1000); removeEventListener('pointerdown', abrir); removeEventListener('keydown', abrir); }
   addEventListener('pointerdown', abrir); addEventListener('keydown', abrir);
-  document.addEventListener('visibilitychange', musica);
+  document.addEventListener('visibilitychange', () => { musica(); lecho(); if (document.hidden) seFue(); });
 
   /* ---------- voces ---------- */
   function callar() { if (!hablando) return; const a = hablando; hablando = null; clearTimeout(a.t); fundir(a, 0, 90, () => a.pause()); equilibra(500); }
@@ -193,10 +210,10 @@ globalThis.SONIDO = (() => {
   const fx = (n, tarda = 0) => { if (!aj.efectos || !FX[n]) return; tarda ? setTimeout(() => fx(n), tarda) : listo() && FX[n](); };
   function ajustar(k, v) {
     aj[k] = v; if (k === 'voces' && !v) callar();
-    if (k === 'calle' && !v && afuera) { afuera.pause(); afuera = null; }
+    if (k === 'calle') { if (!v) { if (afuera) { afuera.pause(); afuera = null; } seFue(); } lecho(); }
     if (k === 'musica') musica(); else equilibra(200);
   }
   /** Qué está pasando ahora, para las pruebas. */
-  const estado = () => ({ abierto, modo, zona, oculto: document.hidden, habla: hablando?.src.split('/').pop() || '', calle: afuera?.src.split('/').pop() || '', musica: pista?.n || '', faltan: Math.round((toca - performance.now()) / 1000) });
+  const estado = () => ({ abierto, modo, zona, oculto: document.hidden, habla: hablando?.src.split('/').pop() || '', calle: afuera?.src.split('/').pop() || '', paso: paso?.src.split('/').pop() || '', fondo: cama?.n || '', musica: pista?.n || '', faltan: Math.round((toca - performance.now()) / 1000) });
   return { fx, persona, dice, decir, callar, pregon, ambiente, ajustar, aj, estado, hay: n => HAY.has(n) };
 })();
