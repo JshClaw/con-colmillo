@@ -10,8 +10,12 @@
 * { box-sizing: border-box; margin: 0; }
 html, body { height: 100%; overflow: hidden; background: #140709; }
 /* la Gill Sans se come el espacio después de un punto si sigue A, T o Y: sin ajuste entre letras se lee bien */
-body { font: 17px/1.33 var(--texto); color: var(--noche); user-select: none; font-kerning: none; }
+body { font: 17px/1.33 var(--texto); color: var(--noche); -webkit-user-select: none; user-select: none; font-kerning: none; text-wrap: pretty; }   /* pretty: ningún párrafo acaba con una palabra sola; los navegadores que no lo conocen lo ignoran */
 #escena { position: absolute; left: 0; top: 0; width: 1376px; height: 768px; transform-origin: 0 0; overflow: hidden; }
+/* el teatrito alrededor de la escena (js/ui.js, «medir»): columnas a los lados, vigas arriba y abajo. Se apaga un poco cuando se abre una ventana encima */
+#alas { position: absolute; left: 0; top: 0; width: 1376px; height: 768px; transform-origin: 0 0; pointer-events: none; } #alas i { position: absolute; transition: opacity .25s; } body:has(.velo:not(.claro)) #alas i { opacity: .4; }
+#alas i:nth-child(-n+2) { right: 100%; top: 0; width: 1200px; height: 768px; background: linear-gradient(90deg, #14060a 74%, rgba(20, 6, 10, .3) 96%), url(../arte/mueble/ala.webp) 100% 0 / 320px 768px no-repeat, #14060a; } #alas i:nth-child(2) { right: auto; left: 100%; transform: scaleX(-1); } #alas i:nth-child(-n+2)::after { content: ""; position: absolute; left: 100%; top: 0; width: 22px; height: 100%; background: linear-gradient(90deg, rgba(12, 2, 8, .55), transparent); }
+#alas i:nth-child(n+3) { left: -1200px; right: -1200px; bottom: 100%; height: 800px; background: linear-gradient(rgba(16, 4, 8, .45), rgba(16, 4, 8, .45)), #2a1008 url(../arte/mueble/viga.webp) 1200px 100% / 1376px 64px; } #alas i:nth-child(4) { bottom: auto; top: 100%; background-position: 0 0, 1200px 0; }
 #fondo, #capa, .lienzo { position: absolute; inset: 0; width: 1376px; height: 768px; }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; border: 0; background: none; }
@@ -20,9 +24,11 @@ button:disabled { cursor: not-allowed; }
 em { font-style: normal; }
 h1, h2, h3 { font-kerning: normal; font-family: var(--rotulo); font-weight: 400; line-height: 1.08; letter-spacing: .3px; }
 h2 { font-size: 27px; } h3 { font-size: 21px; margin-bottom: 6px; }
+/* títulos, botones y textos centrados: renglones parejos */
+:is(h1, h2, h3, .btn, .hist, .carta, .costo, .bol, .plazo b, .testigos > span, .sala p, .hab p, .nota-c, .en-subasta > p, .bulto, .rivales div, .puja, .fin-sub, .resub div, .toast, .gira, .mudo, .pagare > p) { text-wrap: balance; }
 h2 small { font: 400 15px var(--texto); font-kerning: none; letter-spacing: 0; opacity: .85; margin-left: 8px; }
 
-.obj { display: block; object-fit: contain; } img { user-select: none; }
+.obj { display: block; object-fit: contain; } input { -webkit-user-select: text; user-select: text; }   /* el iPhone solo conoce la que empieza con -webkit-, y sin esta línea no dejaría escribir */
 
 /* fondos: luz de teatrino, cálida de un lado, fría del otro y las orillas en sombra */
 #fondo::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 46% 44%, transparent 48%, rgba(18, 6, 31, .56) 100%), linear-gradient(90deg, rgba(255, 150, 50, .13), transparent 38% 66%, rgba(50, 110, 255, .14)); }
@@ -91,7 +97,7 @@ h2 small { font: 400 15px var(--texto); font-kerning: none; letter-spacing: 0; o
 .tit-fig .cu { animation: respira 3.6s steps(8) infinite; animation-delay: inherit; }
 .titulo { position: absolute; inset: 0; }
 .letrero { position: absolute; left: 0; right: 0; top: 50px; text-align: center; transform: scale(.86); transform-origin: 50% 0; }
-.letrero h1 { position: relative; display: inline-block; font-size: 172px; line-height: .9; letter-spacing: 2px; color: var(--rosa); -webkit-text-stroke: 30px var(--noche); paint-order: stroke fill; transform: rotate(-2.5deg); padding: 0 20px; }
+.letrero h1 { position: relative; display: inline-block; white-space: nowrap; font-size: 172px; line-height: .9; letter-spacing: 2px; color: var(--rosa); -webkit-text-stroke: 30px var(--noche); paint-order: stroke fill; transform: rotate(-2.5deg); padding: 0 20px; }
 .letrero h1::after { content: attr(data-t); position: absolute; left: 20px; top: -7px; color: #fff; -webkit-text-stroke: 0; background: linear-gradient(180deg, #fff 0 38%, var(--oro) 38% 70%, var(--naranja) 70%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
 .letrero .colmillo { position: absolute; left: 1098px; top: 104px; width: 78px; height: 118px; transform: rotate(14deg); }
 .letrero p { display: table; margin: 14px auto 0; font: 24px var(--rotulo); background: var(--noche); color: var(--oro); padding: 9px 26px 8px; clip-path: var(--corte); }
@@ -101,7 +107,7 @@ h2 small { font: 400 15px var(--texto); font-kerning: none; letter-spacing: 0; o
 .ranura:nth-child(2) { border-image-source: url(../arte/mueble/k-turq.webp); --k: #4ac8b3; } .ranura:nth-child(3) { border-image-source: url(../arte/mueble/k-grana.webp); --k: #bc3330; color: #fff; text-shadow: 0 2px 0 rgba(60, 0, 6, .75); }
 .ranura b { font: 26px var(--rotulo); } .ranura span { font-size: 15px; } .ranura:not(*) { filter: brightness(1.08); } .ranura .borrar { padding: 0 6px 0 14px; font-size: 15px; font-weight: 700; border-left: 2px solid rgba(58, 20, 5, .28); } .ranura .borrar:not(*) { text-decoration: underline; } .ranura button:focus-visible { outline-offset: -2px; box-shadow: none; }
 .crear { width: 800px; display: grid; gap: 18px; } .crear h2 { font-size: 40px; color: var(--oro); }
-.crear input[name=nombre] { font: 22px var(--rotulo); padding: 9px 14px; border: 0; background: var(--hueso); color: var(--noche); margin-left: 8px; user-select: text; }
+.crear input[name=nombre] { font: 22px var(--rotulo); padding: 9px 14px; border: 0; background: var(--hueso); color: var(--noche); margin-left: 8px; }
 .difs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; } .dif { padding: 5px 6px 2px; display: grid; gap: 4px; align-content: start; cursor: pointer; border: solid transparent; border-width: 9px 11px 13px; border-image: url(../arte/mueble/k-sec.webp) 26 28 44 28 fill stretch; --k: #803f29; background: linear-gradient(var(--k), var(--k)) 50% / calc(100% - 8px) calc(100% - 8px) no-repeat border-box; }
 .dif input { position: absolute; opacity: 0; } .dif b { font: 23px var(--rotulo); } .dif span { font-size: 15px; } .dif em { font: 18px var(--rotulo); margin-top: 4px; } .dif:has(:checked) { border-image-source: url(../arte/mueble/k-azul.webp); --k: #4568bb; color: #fff; text-shadow: 0 1px 0 rgba(6, 16, 66, .7); } .dif:has(:focus-visible) b { text-decoration: underline; text-decoration-thickness: 3px; }
 
@@ -109,9 +115,10 @@ h2 small { font: 400 15px var(--texto); font-kerning: none; letter-spacing: 0; o
 .manana { position: absolute; inset: 78px 18px 18px; display: grid; grid-template-columns: 362px 1fr; gap: 18px; }
 .periodico { background: #fbf3df url(../arte/mueble/k-papel.webp) 50% 50% / 940px; box-shadow: 5px 8px 0 rgba(14, 3, 10, .42); padding: 0 20px 18px; display: flex; flex-direction: column; gap: 11px; overflow: auto; transform: rotate(-.6deg); }
 .tit-p { display: flex; justify-content: space-between; align-items: center; background: var(--chile); color: #fff; margin: 0 -20px; padding: 10px 20px 8px; font-size: 14px; } .tit-p b { font: 35px/1 var(--rotulo); color: var(--oro); }
-.foto { flex: 1 1 0; min-height: 0; margin: 0; position: relative; overflow: hidden; background: radial-gradient(circle at 50% 40%, #e9dfcb, #a99a84); } .foto .cabeza { position: absolute; left: 50%; top: 3%; height: 92%; transform: translateX(-50%); overflow: visible; filter: grayscale(1) contrast(1.25) brightness(1.12); }
-.foto::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle, rgba(29, 11, 46, .5) 28%, transparent 32%) 0 0 / 4px 4px; mix-blend-mode: soft-light; box-shadow: inset 0 0 0 4px var(--noche); }
-.periodico h2 { font-size: 33px; line-height: 1; } .periodico > p { font-size: 16px; }
+/* la foto de prensa: una imagen ya revelada y encima la trama de puntos. Sin filtros ni mezclas: adentro del periódico, el iPhone los pintaba cortados */
+.foto { flex: 1 1 0; min-height: 0; margin: 0; position: relative; overflow: hidden; background: #b7aa93; } .foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 24%; }
+.foto::after { content: ""; position: absolute; inset: 0; --p: radial-gradient(circle, rgba(34, 24, 38, .24) 26%, transparent 34%); background: var(--p) 0 0 / 3px 3px, var(--p) 1.5px 1.5px / 3px 3px; box-shadow: inset 0 0 0 3px #221826; }
+.periodico h2 { font-size: 33px; line-height: 1; } :is(.periodico, .plana) > p { font-size: 16px; }
 .mercado { font-size: 15px; background: var(--oro); padding: 6px 12px; } .mercado div { display: flex; gap: 6px; padding: 4px 0; } .mercado span { font: 17px var(--rotulo); } .mercado em { margin-left: auto; font-size: 14px; }
 .nota { font-size: 14.5px; } .nota b { display: block; font: 18px/1.1 var(--rotulo); color: var(--chile); margin-bottom: 2px; }
 .avisos { list-style: none; padding: 0; display: grid; gap: 6px; font-size: 15px; } .avisos li { padding: 7px 11px; background: #d9e4ff; } .avisos .bien { background: #cdf3d3; } .avisos .mal { background: #ffd3d6; } .avisos .remate { padding-left: 45px; background: #ffe3b0 url(../arte/mueble/u-subasta.webp) 8px 50% / 30px no-repeat; }
@@ -195,7 +202,7 @@ h2 small { font: 400 15px var(--texto); font-kerning: none; letter-spacing: 0; o
 .etiqueta { position: relative; isolation: isolate; height: 162px; display: grid; grid-template-columns: 262px 1fr; align-items: center; padding: 0 40px 0 36px; color: var(--l); } .etiqueta::before, .etiqueta::after { content: ""; position: absolute; inset: 0; background: var(--noche); z-index: -2; clip-path: var(--picos); } .etiqueta::after { inset: 5px; background: var(--f); z-index: -1; }
 .su { transform: rotate(-2deg); } .su span, .mia label { font: 20px var(--rotulo); } .su b { display: block; font: 55px/1 var(--rotulo); color: var(--p); } .su em { font-size: 15px; }
 .mia { padding-left: 14px; display: grid; grid-template-columns: auto 1fr; gap: 3px 16px; align-items: center; }
-.monto { display: flex; justify-self: end; } .monto button { width: 46px; font: 28px var(--rotulo); background: var(--noche); color: #fff3d8; } .monto button:not(*) { background: #4b2a6e; color: #fff; } .monto input { width: 186px; font: 31px/1 var(--rotulo); text-align: center; border: 4px solid var(--noche); background: #fff; color: var(--noche); padding: 7px 2px 3px; user-select: text; }
+.monto { display: flex; justify-self: end; } .monto button { width: 46px; font: 28px var(--rotulo); background: var(--noche); color: #fff3d8; } .monto button:not(*) { background: #4b2a6e; color: #fff; } .monto input { width: 186px; font: 31px/1 var(--rotulo); text-align: center; border: 4px solid var(--noche); background: #fff; color: var(--noche); padding: 7px 2px 3px; }
 .riel { grid-column: 1 / -1; position: relative; height: 36px; } .riel::before { content: ""; position: absolute; left: 0; right: 0; top: 13px; height: 10px; background: var(--noche); } .zona { position: absolute; top: 6px; height: 24px; background: repeating-linear-gradient(115deg, var(--oro) 0 8px, #fff 8px 12px); border: 3px solid var(--noche); }
 .riel input { position: absolute; inset: 0; width: 100%; height: 36px; appearance: none; background: none; cursor: grab; margin: 0; } .riel input:focus-visible { outline: 0; box-shadow: none; } .riel input::-webkit-slider-thumb { appearance: none; width: 28px; height: 36px; background: var(--pe, #fff3d8); border: 4px solid var(--noche); } .riel input:focus-visible::-webkit-slider-thumb { background: #fff; border-color: var(--rosa); } .riel input::-moz-range-thumb { width: 20px; height: 28px; border-radius: 0; background: var(--pe, #fff3d8); border: 4px solid var(--noche); }
 .leyenda { grid-column: 1 / -1; font-size: 14.5px; font-weight: 700; } .riel .espejo { position: absolute; z-index: 1; top: -6px; width: 26px; height: 46px; margin-left: -13px; border-radius: 50%; background: radial-gradient(circle at 38% 30%, #b9a7d8, #1a0d2b 62%); border: 3px solid #8d4dff; pointer-events: none; } .humea { color: inherit; }

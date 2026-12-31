@@ -8,7 +8,7 @@ globalThis.TIENDA = (() => {
   const polvo = n => regados('mota', n, 140, 560, 12);
   const petalos = (n, cls = '') => Array.from({ length: n }, (_, i) => `<i class="petalo ${cls}" style="left:${(i * 197) % 1376}px;animation-delay:-${(i * 2.3) % 13}s;animation-duration:${10 + i % 5}s"></i>`).join('');
   const monarcas = l => l.map(([y, d, r], i) => `<i class="monarca" style="top:${y}px;animation-duration:${d}s;animation-delay:-${r}s;--k:${.7 + i % 3 * .22}"><b></b><b></b></i>`).join('');
-  const lienzo = f => `<img class="lienzo" src="arte/${f}.webp" alt="" draggable="false">`;
+  const lienzo = f => `<img class="lienzo" src="arte/${f}.webp" alt="" decoding="sync" draggable="false">`;
   const TIRA = [[43, 89], [113, 110], [183, 123], [254, 129], [324, 128], [393, 119], [461, 100], [602, 118], [671, 128], [741, 129], [811, 123], [881, 110], [1020, 109], [1089, 123], [1159, 129], [1230, 128], [1300, 118], [1369, 100]];
   const FRIO = 'rgba(120,190,255,.4)', NEON = 'rgba(255,70,170,.42)', TUBO = 'rgba(214,255,240,.34)';
   /** Algo que pasa por atrás y solo se ve por un hueco (el andén, entre los postes de la trajinera): x, y, ancho y alto del hueco; dx, dy y ancho del dibujo adentro. */
@@ -57,8 +57,8 @@ globalThis.TIENDA = (() => {
   const adornos = u => (u.techo ? `<img class="ad-techo" src="arte/adornos/techo-${u.techo}.webp" alt="" draggable="false">` : '') + (u.letrero ? `<img class="ad-letrero l-${u.letrero}" src="arte/adornos/letrero-${u.letrero}.webp" alt="" draggable="false">` : '')
     + (u.mostrador ? `<img class="ad-mostrador" src="arte/adornos/mostrador-${u.mostrador}.webp" alt="" draggable="false">` : '')
     + (u.luz ? `<i class="ad-luz z-${u.luz}"></i>${u.luz === 'fiesta' ? Array.from({ length: 15 }, (_, i) => `<i class="bombilla" style="left:${28 + i * 92}px;top:${70 + Math.round(26 * Math.sin((i % 5) / 4 * Math.PI))}px;--c:${COLOR[i % 5]};animation-delay:-${(i * .77 % 3).toFixed(2)}s"></i>`).join('') : ''}` : '');
-  const mini = i => `<span class="mini"><img src="arte/tienda/${i}.webp" alt=""></span>`;
-  const vista = i => `<span class="vista"><img src="arte/tienda/${i}.webp" alt=""><span class="g">${foto(i)}</span></span>`;
+  const mini = i => `<span class="mini"><img src="arte/tienda/m-${i}.webp" alt="" decoding="sync"></span>`;
+  const vista = i => `<span class="vista"><img src="arte/tienda/${i}.webp" alt="" decoding="sync"><span class="g">${foto(i)}</span></span>`;
   /** Se soltó el agua: lo que detiene a quien ya se iba. */
   const aguacero = () => `<div class="aguacero">${lluvia(70)}</div>`;
   return { tienda, lugar, aguacero, adornos, mictlan, portada, gato, mini, vista };

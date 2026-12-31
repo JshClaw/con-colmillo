@@ -23,10 +23,12 @@
   try { const a = JSON.parse(localStorage.getItem('colmillo-ajustes')); for (const k in A.aj) if (a && typeof a[k] === typeof A.aj[k]) A.aj[k] = k === 'volumen' ? M.limitar(a[k], 0, 1) : a[k]; } catch { /* sin ajustes */ }
 
   /* ---------- escala de la escena ---------- */
+  /** Lo que sobra en una ventana más ancha o más alta que la escena se viste de teatrito: columna y cortina a cada lado, vigas arriba y abajo. */
+  const alas = !CEL.si && document.body.appendChild(Object.assign(document.createElement('div'), { id: 'alas', innerHTML: '<i></i><i></i><i></i><i></i>' }));
   function medir() {
     if (CEL.si) return CEL.medir($e);
-    const k = Math.min(innerWidth / 1376, innerHeight / 768);
-    $e.style.transform = `translate(${(innerWidth - 1376 * k) / 2}px, ${(innerHeight - 768 * k) / 2}px) scale(${k})`;
+    const a = innerWidth / 1376, b = innerHeight / 768, k = Math.max(a, b) / Math.min(a, b) < 1.012 ? Math.max(a, b) : Math.min(a, b);   // a pantalla completa casi coincide: mejor llenarla que dejar dos rayitas
+    $e.style.transform = alas.style.transform = `translate(${(innerWidth - 1376 * k) / 2}px, ${(innerHeight - 768 * k) / 2}px) scale(${k})`;
   }
   addEventListener('resize', medir);
 
@@ -69,7 +71,7 @@
       <div class="chips">${chips.join('')}</div>
       ${don(it)}${it.props.map(p => `<p class="hist">${p.k === 'dueno' ? 'Fue ' + esc(M.de(p.t)) : 'Estuvo en ' + esc(p.t)}.</p>`).join('')}
       <div class="valor"><span>${e.exacto ? 'Vale exactamente' : 'Tú le calculas'}</span><b>${e.exacto ? $(e.centro) : `${c$(e.min)} a ${c$(e.max)}`}</b>${trazoModa(t.cat)}</div>
-      ${venta || it.costo ? `<p class="costo">Te costó ${it.costo ? $(it.costo) : 'nada'}</p>` : ''}
+      ${venta || it.costo ? `<p class="costo">${it.costo ? `Te costó ${$(it.costo)}` : 'No te costó nada'}</p>` : ''}
     </div>`;
   }
 
@@ -140,23 +142,20 @@
   }
 
   /* ---------- mañana ---------- */
+  /** La foto del periódico ya viene revelada (herramientas/prensa.py). Armada al momento, con recorte y filtros, el iPhone a veces la pintaba cortada. */
+  const prensa = (id, g = 'normal') => `<figure class="foto"><img src="arte/prensa/${id}-${g}.webp" alt="" decoding="sync" draggable="false"></figure>`;
   function pManana() {
     const s = S(), n = s.noticia, hoja = T[U.tab](), m = !s.hist.resuelto && !s.infinito && H.metas().find(x => !x[1]);
-    const lleno = CEL.si && s.avisos.reduce((t, a) => t + 1 + Math.ceil(a.t.length / 44), s.moda.length + (M.ventaja('canal') ? 3 : 0)) > 9;   // en el celular, los días con muchas noticias se quedan las importantes; en la compu lo decide «pintar», midiendo
+    const nota = `<div class="nota"><b>${n.chica[0]}</b><span>${n.chica[1]}</span></div>`, foto = n.chica[2] ? prensa(n.chica[2], n.chica[3]) : '';
+    const titular = `<h2>${n.t}</h2><p>${n.b}</p>${s.moda.length ? `<div class="mercado">${s.moda.map(m => `<div>${m.mult > 1 ? 'Sube' : 'Baja'} <b>${D.CATS[m.cat]}</b> <span class="${m.mult > 1 ? 'sube' : 'baja'}">${m.mult > 1 ? '+' : '−'}${Math.round(Math.abs(m.mult - 1) * 100)} %</span><em>${m.hasta - s.dia > 0 ? `hasta el día ${m.hasta}` : 'solo hoy'}</em></div>`).join('')}</div>` : ''}${s.avisos.length ? `<ul class="avisos">${s.avisos.map(a => `<li class="${a.tipo}">${esc(a.t)}</li>`).join('')}</ul>` : ''}`;
+    const sigue = s.dia === 1 ? `<div class="consejo">${P.cabeza('abuela', 0, 'feliz')}<p><b>Doña Chelo</b> Aquí te preparas antes de abrir, mijo. Hoy no hay mucho que hacer: levanta la cortina y a ver si sacaste el colmillo de tu abuelo.</p></div>`
+      : m ? `<button class="meta-p" data-a="capitulo">${colmillo('', s.fragmentos.length)}<span><b>Lo que sigue</b>${m[0]}</span></button>` : '';
+    const canales = M.ventaja('canal') ? `<div class="canales"><b>${M.estoy('canal') ? 'Hoy amarras la trajinera donde…' : 'Hoy te pones donde…'}</b><span>${Object.entries(D.CANALES).map(([k, c]) => `<button data-a="canal" data-x="${k}" class="btn ${s.hist.canal === k ? 'pri' : 'sec'}" title="${c.d}" aria-pressed="${s.hist.canal === k}">${c.n}</button>`).join('')}</span><em>${D.CANALES[s.hist.canal]?.d || 'Escoge uno: cambia quién llega.'}</em></div>` : '';
+    const cab = `<div class="tit-p"><b>El Tlacuache</b><span>${D.REGLAS.diasSemana[M.diaSemana()]}, día ${s.dia}</span></div>`;
     return `${fondo('lejos')}${hud()}
     <div class="manana ${CEL.si && U.per ? 've-per' : ''}">
-      ${CEL.si ? '<div class="per-caja">' : ''}<aside class="periodico">
-        <div class="tit-p"><b>El Tlacuache</b><span>${D.REGLAS.diasSemana[M.diaSemana()]}, día ${s.dia}</span></div>
-        <h2>${n.t}</h2><p>${n.b}</p>
-        ${s.moda.length ? `<div class="mercado">${s.moda.map(m => `<div>${m.mult > 1 ? 'Sube' : 'Baja'} <b>${D.CATS[m.cat]}</b> <span class="${m.mult > 1 ? 'sube' : 'baja'}">${m.mult > 1 ? '+' : '−'}${Math.round(Math.abs(m.mult - 1) * 100)} %</span><em>${m.hasta - s.dia > 0 ? `hasta el día ${m.hasta}` : 'solo hoy'}</em></div>`).join('')}</div>` : ''}
-        ${s.avisos.length ? `<ul class="avisos">${s.avisos.map(a => `<li class="${a.tipo}">${esc(a.t)}</li>`).join('')}</ul>` : ''}
-        ${lleno ? '' : `<div class="nota"><b>${n.chica[0]}</b><span>${n.chica[1]}</span></div>`}
-        ${n.chica[2] && !lleno ? `<figure class="foto">${P.cabeza(n.chica[2], 0, n.chica[3] || 'normal')}</figure>` : ''}
-        ${s.dia === 1 ? `<div class="consejo">${P.cabeza('abuela', 0, 'feliz')}<p><b>Doña Chelo</b> Aquí te preparas antes de abrir, mijo. Hoy no hay mucho que hacer: levanta la cortina y a ver si sacaste el colmillo de tu abuelo.</p></div>`
-        : m ? `<button class="meta-p" data-a="capitulo">${colmillo('', s.fragmentos.length)}<span><b>Lo que sigue</b>${m[0]}</span></button>` : ''}
-        ${M.ventaja('canal') ? `<div class="canales"><b>${M.estoy('canal') ? 'Hoy amarras la trajinera donde…' : 'Hoy te pones donde…'}</b><span>${Object.entries(D.CANALES).map(([k, c]) => `<button data-a="canal" data-x="${k}" class="btn ${s.hist.canal === k ? 'pri' : 'sec'}" title="${c.d}" aria-pressed="${s.hist.canal === k}">${c.n}</button>`).join('')}</span><em>${D.CANALES[s.hist.canal]?.d || 'Escoge uno: cambia quién llega.'}</em></div>` : ''}
-        ${boton('abrir', 'Levantar la cortina', { cls: 'pri gordo' })}
-      </aside>${CEL.si ? '</div>' : ''}
+      ${CEL.si ? `<div class="per-caja"><aside class="periodico">${cab}<div class="plana">${titular}${sigue}</div><div class="plana">${foto}${nota}${canales}</div></aside></div>`
+        : `<aside class="periodico">${cab}${titular}${nota}${foto}${sigue}${canales}${boton('abrir', 'Levantar la cortina', { cls: 'pri gordo' })}</aside>`}
       <section class="libro">
         <nav>${CEL.si ? `<button class="tab t-per ${U.per ? 'on' : ''}" data-a="periodico" ${U.per ? 'aria-current="true"' : ''}><u></u><span>Hoy</span></button>` : ''}${UB.tabs().map(([k, n, nuevo]) => `<button class="tab ${U.tab === k && !(CEL.si && U.per) ? 'on' : ''}" data-a="tab" data-x="${k}" ${U.tab === k && !(CEL.si && U.per) ? 'aria-current="true"' : ''}><img src="arte/mueble/u-${k}.webp" alt=""><span>${n}</span>${nuevo ? '<i></i>' : ''}</button>`).join('')}${CEL.si ? boton('abrir', 'Abrir', { cls: 'pri abre' }) : ''}</nav>
         <div class="hoja h-${U.tab} en-${UB.rincon()}" id="hoja">${hoja}</div>
@@ -166,7 +165,7 @@
   }
 
   function etiquetaInv(it) {
-    if (it.empeno) return `<em class="et empeno">Empeño, día ${it.empeno.vence}</em>`;
+    if (it.empeno) return `<em class="et empeno">Empeño<i>, día ${it.empeno.vence}</i></em>`;
     if (it.trabajo) return `<em class="et trabajo">Listo el día ${it.trabajo.fin}</em>`;
     if (it.falso && it.falsoSabido) return '<em class="et falso">Falso</em>';
     if (it.robado && it.robadoSabido) return '<em class="et falso">Robado</em>';
@@ -290,13 +289,13 @@
       const cant = [0.1, 0.25, 0.5].map(k => M.redondear(s.efectivo * k)).filter(v => v >= 20);
       U.monto = cant.includes(U.monto) ? U.monto : cant[0];
       return `<h2>Banco El Cochinito <small>Préstamos o inversiones, no ambos a la vez</small></h2><div class="banco">
-      <div class="ventanilla"><h3>Préstamos</h3><p>Se pagan solos a las ${D.REGLAS.semanasPrestamo} semanas con ${D.REGLAS.interes * 100} % de interés. Tu tope por fama es ${$(D.TOPE_PRESTAMO[M.fama().i])}.</p>
+      <div class="ventanilla"><h3>Préstamos</h3><div class="ven-c"><p>Se pagan solos a las ${D.REGLAS.semanasPrestamo} semanas con ${D.REGLAS.interes * 100} % de interés. Tu tope por fama es ${$(D.TOPE_PRESTAMO[M.fama().i])}.</p>
         ${s.prestamos.map(p => `<div class="linea"><span>Debes ${$(p.debe)}, vence el día ${p.vence}</span>${boton('pagarP', 'Pagar ya', { x: p.id, cls: 'chico', off: s.efectivo < p.debe, por: s.efectivo < p.debe ? 'No te alcanza' : '' })}</div>`).join('')}
-        ${invs ? '<p><em>Cancela tus inversiones para pedir prestado.</em></p>' : pres >= 5 ? '<p><em>Ya tienes 5 préstamos.</em></p>' : op.length ? `<div class="fila izq">${op.map(v => boton('prestamo', `Pedir ${$(v)}`, { x: v, cls: 'chico' })).join('')}</div>` : '<p><em>Llegaste a tu tope.</em></p>'}</div>
-      <div class="ventanilla"><h3>Inversiones</h3><p>Regresan en ${D.REGLAS.semanasInversion} semanas. Si cancelas antes, recuperas solo lo que metiste.</p>
+        ${invs ? '<p><em>Cancela tus inversiones para pedir prestado.</em></p>' : pres >= 5 ? '<p><em>Ya tienes 5 préstamos.</em></p>' : op.length ? `<div class="fila izq">${op.map(v => boton('prestamo', `Pedir ${$(v)}`, { x: v, cls: 'chico' })).join('')}</div>` : '<p><em>Llegaste a tu tope.</em></p>'}</div></div>
+      <div class="ventanilla"><h3>Inversiones</h3><div class="ven-c"><p>Regresan en ${D.REGLAS.semanasInversion} semanas. Si cancelas antes, recuperas solo lo que metiste.</p>
         ${s.inversiones.map(i => `<div class="linea"><span>${$(i.monto)}, ${D.INVERSIONES[i.riesgo].n.toLowerCase()}, día ${i.vence}</span>${boton('cancelarI', 'Cancelar', { x: i.id, cls: 'chico sec' })}</div>`).join('')}
         ${pres ? '<p><em>Liquida tus préstamos para invertir.</em></p>' : invs >= 5 ? '<p><em>Ya tienes 5 inversiones.</em></p>' : cant.length ? `<div class="fila izq">${cant.map(v => `<button class="mon ${U.monto === v ? 'on' : ''}" data-a="monto" data-x="${v}">${$(v)}</button>`).join('')}</div>
-        ${Object.entries(D.INVERSIONES).map(([k, r]) => `<div class="linea"><span><b>${r.n}</b> ${r.d}</span>${boton('invertir', `Invertir ${c$(U.monto)}`, { x: k, cls: 'chico' })}</div>`).join('')}` : '<p><em>Necesitas más efectivo.</em></p>'}</div></div><img class="cochi" src="arte/mueble/u-banco.webp" alt="">`;
+        ${Object.entries(D.INVERSIONES).map(([k, r]) => `<div class="linea"><span><b>${r.n}</b> ${r.d}</span>${boton('invertir', `Invertir ${c$(U.monto)}`, { x: k, cls: 'chico' })}</div>`).join('')}` : '<p><em>Necesitas más efectivo.</em></p>'}</div></div></div><img class="cochi" src="arte/mueble/u-banco.webp" alt="">`;
     },
     locales() {
       const s = S(), sig = M.proximo(), i = U.loc ?? (sig < 0 ? s.tienda : sig), t = D.TIENDAS[i], aqui = D.TIENDAS[s.tienda], p = M.puedeMudar(i), c = M.costoMudanza(i);
@@ -472,7 +471,7 @@
     const l = H.epilogo(), t = H.FINALES[S().final.tipo], r = D.RELLENO; for (let i = 0; l.length < 10; i++) l.push(r[(S().dia + i) % r.length]);   // si pasó poco, completa la plana con notas del barrio
     const [x, ...mas] = l;
     return `${fondo('noche', 'lugar/plaza')}<div class="velo claro epi"><div class="gaceta"><div class="tit-p"><b>El Tlacuache</b><span>Un año después</span></div>
-      <div class="gaceta-c"><article class="ocho"><h2>${x[0]}</h2><p>${x[1]}</p><figure class="foto">${P.cabeza(t.c, 0, t.g)}</figure></article>${mas.map(([a, c]) => `<article><h3>${a}</h3><p>${c}</p></article>`).join('')}</div>
+      <div class="gaceta-c"><article class="ocho"><h2>${x[0]}</h2><p>${x[1]}</p>${prensa(t.c, t.g)}</article>${mas.map(([a, c]) => `<article><h3>${a}</h3><p>${c}</p></article>`).join('')}</div>
       <div class="fila">${boton('epilogo', 'Volver al final', { cls: 'sec chico' })}${boton('salir', 'Volver al inicio', { cls: 'sec chico' })}${boton('infinito', 'Seguir sin límite', { cls: 'pri chico' })}</div></div></div>`;
   }
   function pFinal() {
@@ -492,9 +491,37 @@
     <label class="vol">Volumen <input type="range" id="volumen" min="0" max="100" value="${Math.round(A.aj.volumen * 100)}"></label>${CEL.iphone ? '<p class="mudo">Si no se oye nada, quítale el silencio al celular.</p>' : ''}${CEL.si && !document.documentElement.requestFullscreen ? '' : boton('pantalla', 'Pantalla completa')}${boton('salir', 'Guardar y salir al inicio', { cls: 'sec' })}${boton('menu', 'Seguir jugando', { cls: 'pri' })}</div></div>`;
 
   /* ---------- pintar ---------- */
+  /** Con la partida abierta y sin prisa, trae de a uno los dibujos que se van a ofrecer: la primera vez que se abre una sección sale completa, no a pedazos. */
+  const MUEBLE = `r-libreta k-etiqueta k-etiqueta-on r-tendedero mecate pinza k-papel-amarillo k-papel-rosa k-papel-verde r-bodega k-casilla k-gris r-vitrina k-gabinete k-gabinete-oro ${CEL.si ? 'r-manas-cel' : 'r-manas'} c-oro c-hueso m-carisma m-competencia m-percepcion m-suerte r-banda k-marco t-rosa t-turq t-oro r-telon r-subasta r-banco r-calle k-tabla r-enfrente ../tienda/enfrente r-loteria k-clara u-mandado u-fajo u-boleta k-panel r-lata k-pizarra r-corcho r-pared k-roja r-casa`.split(' '), traidos = []; let adelantado = false;
+  function adelanta() {
+    if (adelantado) return; adelantado = true;
+    const sigue = () => { const n = MUEBLE.shift(); if (!n) return; const i = new Image(); i.onload = i.onerror = () => setTimeout(sigue, 40); i.src = `arte/mueble/${n}.webp`; traidos.push(i); }; setTimeout(sigue, 700);
+  }
   const PANTALLAS = { titulo: pTitulo, lamina: pLamina, estreno: pEstreno, manana: pManana, dia: pDia, cierre: pCierre, mictlan: pMictlan, final: pFinal, loteria: () => UB.pLoteria() };
   /** Lo que se recorre con la rueda o con el dedo. Al repintar se queda donde iba, salvo que ahora enseñe otra cosa (otra pieza, otro local). */
-  const ruedan = () => [...$c.querySelectorAll(CEL.ruedan || '#hoja, #hoja .rollo, .ventanilla, .lista-l')].map((e, i) => [e, i + (e.matches('.detalle, .ficha, .ver-l, .dato, .der') ? e.querySelector('h2, b')?.textContent : '')]);
+  const ruedan = () => [...$c.querySelectorAll(CEL.ruedan || '#hoja, #hoja .rollo, .ven-c, .lista-l')].map((e, i) => [e, i + (e.matches('.detalle, .ficha, .ver-l, .dato, .der') ? e.querySelector('h2, b')?.textContent : '')]);
+  /** En el celular la ficha usa el lugar que haya: el retrato va lo más grande que quepa y, si no alcanza, se quita para que se lea todo sin rodar. */
+  function fichas() {
+    for (const f of $c.querySelectorAll(':is(.detalle, .sub-izq) > .ficha')) { const r = f.closest('.sub-izq') || f; for (let i = 0; i < 5; i++) { f.dataset.t = i; if (r.scrollHeight <= r.clientHeight + 1) break; } }
+  }
+  /** En el celular el periódico va en dos planas y se acomoda para que quepa sin rodar: a la izquierda el titular, los avisos que alcancen y dónde te pones; a la derecha los demás avisos y la foto. Si no alcanza, la foto se quita y todo se reparte parejo. Con poco que contar, el titular crece. */
+  function planas() {
+    const [a, b] = $c.querySelectorAll('.plana'), caja = q('.per-caja'); if (!caja?.clientHeight) return;
+    const hay = caja.clientHeight - a.offsetTop - parseFloat(getComputedStyle(q('.periodico')).paddingBottom), aire = 11, sep = 6, alto = L => Math.max(0, L.reduce((n, e) => n + (e.matches('.foto') ? 150 : e.offsetHeight) + aire, -aire));
+    const av = a.querySelector('.avisos'), ca = b.querySelector('.canales'), A = [...a.children].filter(e => e !== av), B = [...b.children], li = av ? [...av.children] : [], h = li.map(e => e.offsetHeight + sep), suma = (d, f) => (d < f ? h.slice(d, f).reduce((x, y) => x + y, aire - sep) : 0);
+    const con = (foto, izq) => { const x = alto(izq ? [...A, ca] : A), y = alto(B.filter(e => !(izq && e === ca) && (foto || !e.matches('.foto, .nota')))), T = h.map((_, k) => k + 1).concat(0).map(n => ({ n, foto, izq, t: Math.max(x + suma(0, n), y + suma(n, h.length)) }));
+      return foto ? T.filter(z => z.t <= hay + 14).sort((p, r) => (p.t > hay) - (r.t > hay) || r.n - p.n)[0] : T.sort((p, r) => p.t - r.t)[0]; };   // si por poquito no cabe la foto, se aprieta tantito en vez de quitarla
+    const va = ca && con(1, 1) || con(1, 0) || [con(0, 0), ca && con(0, 1)].filter(Boolean).sort((p, r) => p.t - r.t)[0];
+    if (!va.foto) b.querySelectorAll('.foto, .nota').forEach(e => e.remove()); if (va.izq) a.insertBefore(ca, a.querySelector('.meta-p, .consejo'));
+    if (va.n < li.length) { const resto = av.cloneNode(); resto.append(...li.slice(va.n)); b.prepend(resto); if (!va.n) av.remove(); }
+    a.classList.add('grande'); if (alto([...a.children]) > hay - 12) a.classList.remove('grande'); const p = q('.periodico'), sobra = () => caja.scrollHeight - caja.clientHeight > 1; p.classList.toggle(va.foto ? 'apenas' : 'junto', va.t > hay);
+    if (sobra()) { p.classList.add('ras'); if (sobra()) p.classList.remove('ras'); }   // por unos cuantos pixeles no vale la pena rodar: se aprieta otro poquito
+  }
+  /** «Un año después», en el celular: dos columnas de a de veras. Las de css, con foto y rodando, el iPhone a veces las pinta cortadas. */
+  function gaceta() {
+    const c = q('.gaceta-c'), L = c ? [...c.children] : []; if (L.length < 3) return; const h = L.map(e => e.offsetHeight), t = h.reduce((a, b) => a + b, 0); let s = 0, k = 0; while (k < L.length - 1 && s + h[k] / 2 < t / 2) s += h[k++];
+    const [a, b] = [0, 1].map(() => document.createElement('div')); a.append(...L.slice(0, k)); b.append(...L.slice(k)); c.replaceChildren(a, b);
+  }
   function pintar() {
     const ys = new Map(ruedan().map(([e, k]) => [k, e.scrollTop])), mx = q('.mano')?.scrollLeft, antes = visto, foco = document.activeElement, tecla = foco?.dataset?.a && $c.contains(foco) && foco.matches(':focus-visible') ? [foco.dataset.a, foco.dataset.x] : null;
     $e.className = U.modo; $e.dataset.t = S() ? M.tienda().arte : 0;
@@ -503,7 +530,8 @@
     { const l = q('.lista-l'), o = l?.querySelector('.on'); if (o && (o.offsetTop < l.scrollTop || o.offsetTop + o.offsetHeight > l.scrollTop + l.clientHeight)) l.scrollTop = o.offsetTop - (l.clientHeight - o.offsetHeight) / 2; }   // que se vea el local del que se está hablando
     $c.querySelectorAll('.junto .enc').forEach(e => e.classList.toggle('apretado', e.scrollHeight > e.clientHeight + 1));   // con letra más ancha que la del juego un pedido largo no cabía
     const se = q('.sello'), gl = q('.globo'); if (se && gl && !CEL.si) se.style.top = Math.max(300, gl.offsetTop + gl.offsetHeight + 12) + 'px';   // el sello no tapa lo que están diciendo (en el celular lo acomoda celular.js)
-    const fo = q('.periodico .foto'), pe = q('.periodico'), av = q('.periodico .avisos'); if (fo && fo.clientHeight < 84) fo.remove();   // con muchas noticias la foto quedaba aplastada: mejor no sale
+    if (CEL.si) { planas(); fichas(); gaceta(); } if (S()) adelanta();
+    const fo = q('.periodico .foto'), pe = q('.periodico'), av = q('.periodico .avisos'); if (fo && !CEL.si && fo.clientHeight < 112) fo.remove();   // con muchas noticias la foto quedaba aplastada: mejor no sale
     if (pe && !CEL.si) ['.nota', 'h2 + p'].forEach((x, i) => { if (pe.scrollHeight > pe.clientHeight + 1 || !i && av && av.scrollHeight > av.clientHeight + 1) q('.periodico ' + x)?.remove(); });   // y si ni así cabe, se van la nota chica y la bajada: el botón de abrir siempre se ve
     if (tecla) {   // con teclado, el foco se queda en el mismo botón; si ya no está, pasa al principal
       const z = [...$c.querySelectorAll('.velo')].at(-1) || $c, l = [...z.querySelectorAll('[data-a]:not([disabled])')].filter(b => b.tagName === 'BUTTON');
@@ -603,7 +631,7 @@
     clearTimeout(reloj); const u = S()?.subasta;
     if (!U.enSubasta || U.modo !== 'manana' || U.tab !== 'subasta' || !u || u.estado !== 'abierta' || consejoSub()) return;
     reloj = setTimeout(() => {
-      if (S()?.subasta !== u || !U.enSubasta) return; if (U.menu || document.hidden) return tic(); if (CEL.toca?.()) return tic(90);   // con el dedo puesto no se repinta: el iPhone pierde el toque si el botón cambia a la mitad
+      if (S()?.subasta !== u || !U.enSubasta) return; if (U.menu || document.hidden) return tic(); if (CEL.toca()) return tic(90);   // con el dedo o el clic a medias no se repinta: si el botón cambia a la mitad, el toque se pierde
       const r = M.latido(); U.dijo = r.salto ? '¡Pegó un brinco!' : '';
       if (r.ev === 'puja') A.fx('puja'); if (r.ev === 'silencio') { A.fx('clic'); A.decir(r.n === 1 ? 'subasta-una' : 'subasta-dos'); }
       if (r.ev === 'vendido' || r.ev === 'nadie') {
@@ -753,6 +781,8 @@
     const b = ev.target.closest('[data-a]'); if (!b || b.disabled || !$e.contains(b)) return;
     ev.stopPropagation(); ACC[b.dataset.a]?.(b.dataset.x);
   });
+  document.addEventListener('dragstart', ev => ev.preventDefault());   // si el ratón se movía tantito al dar clic en una pestaña, el navegador se ponía a arrastrar el dibujo y el clic se perdía
+  document.addEventListener('contextmenu', ev => { if (!ev.target.closest('input')) ev.preventDefault(); });   // ni el botón derecho ni dejar el dedo puesto sacan el menú de «guardar imagen»
   $e.addEventListener('submit', ev => { ev.preventDefault(); const f = new FormData(ev.target); M.nueva({ nombre: (f.get('nombre') || '').trim() || 'Colmillo', dif: f.get('dif') }); U.crear = false; visto = 0; guardar(); entrar(); });
   $e.addEventListener('input', ev => {
     if (ev.target.id === 'volumen') { A.ajustar('volumen', ev.target.value / 100); ajustes(); }
