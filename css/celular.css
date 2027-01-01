@@ -123,3 +123,7 @@
 .movil .cart-b:not(:has(.puntos i:not(.on))) .btn.sec { display: none; }
 .movil .lot-antes { inset: 46px 0 0; gap: 9px; } .movil .lot-antes h1 { font-size: 38px; -webkit-text-stroke-width: 10px; } .movil .lot-antes > p { font-size: 17px; } .movil .tablita { width: 172px; padding: 6px; } .movil .lot-antes .btn { font-size: 18px; }
 .movil .etiqueta .su > span { white-space: normal; line-height: 1.05; max-width: 150px; }
+
+/* con quién juegas: el nombre sube junto al título para que quepan las dos filas de tarjetas */
+.movil .crear { grid-template-columns: auto 1fr; gap: 8px 20px; align-items: center; } .movil .crear > * { grid-column: 1 / -1; } .movil .crear > h2 { grid-area: 1 / 1; } .movil .crear > label { grid-area: 1 / 2; justify-self: end; margin-top: 4px; } .movil .crear input[name=nombre] { padding: 9px 12px 8px; width: 220px; }
+.movil .yo { min-height: 104px; grid-template-columns: 92px 1fr; padding-top: 2px; } .movil .yo img { left: -46px; bottom: -14px; width: 158px; } .movil .yo em { font-size: 16px; line-height: 1.12; } .movil .yo span { line-height: 1.12; } .movil .yo b { font-size: 24px; }

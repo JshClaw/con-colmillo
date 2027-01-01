@@ -71,18 +71,18 @@ globalThis.HISTORIA = (() => {
     },
     cafe: {
       cara: 'abuela', trama: true, si: s => s.fragmentos.includes(1) && s.dia >= 10,
-      texto: () => 'Ese pedacito yo lo conozco. Yo estuve esa noche, mijo. Yo hice el café. Tu abuelo regateó siete horas con… ese señor. Y ese señor se tomó tres tazas.',
+      texto: () => 'Ese pedacito yo lo conozco. Yo estuve esa noche, mij[o|a]. Yo hice el café. Tu abuelo regateó siete horas con… ese señor. Y ese señor se tomó tres tazas.',
       // sus respuestas están en tramas.js («cambia»)
     },
     pagare: {
       cara: 'licenciado', trama: true, si: s => M.llego('bodega') && s.dia > s.diaMudanza,
-      texto: () => S().infinito ? 'Apareció la copia del pagaré, en una carpeta que decía «No abrir». Ya no debe nada, joven: es puro recuerdo. Firma su abuelo. Y la otra firma… todavía quema.' : 'Apareció este documento en el archivo, en una carpeta que decía «No abrir». Es un pagaré. «Vale por un barrio, con calles, puestos y perros.» Firma su abuelo. Y la otra firma… quema.',
+      texto: () => S().infinito ? 'Apareció la copia del pagaré, en una carpeta que decía «No abrir». Ya no debe nada, [joven|señorita]: es puro recuerdo. Firma su abuelo. Y la otra firma… todavía quema.' : 'Apareció este documento en el archivo, en una carpeta que decía «No abrir». Es un pagaré. «Vale por un barrio, con calles, puestos y perros.» Firma su abuelo. Y la otra firma… quema.',
       ops: () => { const c = escala(0.4); return S().infinito ? [
         { t: 'Leerla con calma, ahora que se puede', a: () => { flag('letra'); return '«Cláusula 7: el deudor podrá llevar testigos de peso. Cláusula 8: se acepta regateo.» El licenciado voltea la hoja. «Aquí falta una. Trae mordidas. Déjeme buscarle.»'; } },
         { t: 'Guardarla en la lata de galletas', a: () => 'Queda junto a la foto de tu abuelo. «Oiga», dice el licenciado desde la puerta, «a ese papel le falta una hoja. Trae mordidas. Déjeme buscarle.»' },
       ] : [
         { t: `Pagar por leer la letra chiquita (${$(c)})`, si: S().efectivo >= c, no: 'No te alcanza', a: () => { paga(c); flag('letra'); return '«Cláusula 7: el deudor podrá llevar testigos de peso. Cláusula 8: se acepta regateo.» El licenciado se persigna con el sello.'; } },
-        { t: 'Preguntar si se puede impugnar', a: () => '«¿Impugnar? ¿Ante quién, joven?» Voltea a ver el piso, que está tibio. «Mejor vaya juntando.»' },
+        { t: 'Preguntar si se puede impugnar', a: () => '«¿Impugnar? ¿Ante quién, [joven|señorita]?» Voltea a ver el piso, que está tibio. «Mejor vaya juntando.»' },
         { t: 'Fingir que tú no eres tú', a: () => { M.cambiarRep(-1); return 'Saca otra hoja. «Aquí dice: si finge que no es, sí es.» Tu abuelo ya te conocía.'; } },
       ]; },
     },
@@ -134,7 +134,7 @@ globalThis.HISTORIA = (() => {
       texto: () => 'Tu abuelo se jugó el barrio en el dominó y lo perdió. Yo mismo lo conté, así que ha de ser cierto. Me quedé con un recuerdo suyo: el último pedazo. Todo tiene precio, ¿verdad?',
       ops: () => { const c = escala(2.2); return [
         { t: `Pagar su precio (${$(c)})`, si: S().efectivo >= c, no: 'No te alcanza', a: () => { paga(c); return 'Cuenta los billetes dos veces, por respeto. ' + fragmento(4); } },
-        { t: 'Retarlo al dominó', a: () => { if (M.prob(0.32 + M.hab('percepcion') * 0.05)) return 'Le ahorcas la mula de seises. Silencio. Luego una carcajada. ' + fragmento(4); M.programar('nicanor2', 5); return 'Cierra la partida con una sola ficha. «Igualito a tu abuelo, pero más lento.»'; } },
+        { t: 'Retarlo al dominó', a: () => { if (M.prob(0.32 + M.hab('percepcion') * 0.05)) return 'Le ahorcas la mula de seises. Silencio. Luego una carcajada. ' + fragmento(4); M.programar('nicanor2', 5); return 'Cierra la partida con una sola ficha. «Igualit[o|a] a tu abuelo, pero más lent[o|a].»'; } },
         { t: 'Que Barraza lo visite con una orden', si: S().rep >= 35, no: 'Necesitas mejor reputación', a: () => { flag('nicanorEnemigo'); return 'Barraza sale con la caja y sin sonreír. Don Nicanor tampoco sonríe. ' + fragmento(4); } },
       ]; },
     },
@@ -162,7 +162,7 @@ globalThis.HISTORIA = (() => {
        cap: en qué capítulo se aparecen. Antes de eso, ni se les menciona. */
     chaneque: {
       cara: 'chaneque', dios: '#3fbf4a', cap: 1,
-      texto: () => veces('chaneque') ? turno('chaneque', ['Ji, ji. Ya vine. Escondí tus llaves, tu pluma y un martes. ¿Traes dulces o te escondo el miércoles?', 'Ji, ji. Hoy no he escondido nada. Todavía. ¿Traes dulces o empiezo por tus zapatos?', 'Ji, ji. Le puse sal a tu azúcar. ¿O fue al revés? ¿Traes dulces, o lo averiguas tú solo?'], 1) : 'Ji, ji. No soy un niño: tengo trescientos años y medio. Cuido el monte, pero el monte ya es estacionamiento. ¿Me das dulces o te escondo algo?',
+      texto: () => veces('chaneque') ? turno('chaneque', ['Ji, ji. Ya vine. Escondí tus llaves, tu pluma y un martes. ¿Traes dulces o te escondo el miércoles?', 'Ji, ji. Hoy no he escondido nada. Todavía. ¿Traes dulces o empiezo por tus zapatos?', 'Ji, ji. Le puse sal a tu azúcar. ¿O fue al revés? ¿Traes dulces, o lo averiguas tú sol[o|a]?'], 1) : 'Ji, ji. No soy un niño: tengo trescientos años y medio. Cuido el monte, pero el monte ya es estacionamiento. ¿Me das dulces o te escondo algo?',
       ops: () => { const c = escala(0.08); return [
         { t: `Darle dulces de tamarindo (${$(c)})`, si: S().efectivo >= c, no: 'No te alcanza', a: () => { paga(c); return 'Se come la bolsa. La bolsa, no los dulces.' + favor('chaneque'); } },
         ...merca('guajolote', 2.4, 'Chifla y sale un guajolote de abajo del mostrador. «Ese no lo escondí yo. Se escondió solo.»'),
@@ -213,7 +213,7 @@ globalThis.HISTORIA = (() => {
       ops: () => { const g = 0.36 + M.hab('carisma') * 0.05, v = escala(2.2); return [
         { t: 'Retarlo a un duelo de albures', a: () => { if (!M.prob(g)) { M.cambiarRep(-2); const c = escala(0.4); paga(c); return `Te contesta con uno de 1743 que sigue fresquecito. Pierdes ${$(c)} y no entiendes el chiste hasta la noche.`; } return 'Se le atora la lengua, que además es de dos puntas. Le aplauden hasta los que iban pasando.' + favor('luzbel'); } },
         ...merca('violindiablo', 1.8, '«Te lo dejo barato, que es de segunda. De segunda condena.»'),
-        { t: `Firmar sin leer (${$(v)})`, a: () => { cobra(v); M.cambiarRep(-14); return `Te da ${$(v)}. Lo que firmaste decía: «Voy a hablar mal de mí mismo en todo el barrio». Y lo haces, dormido.`; } },
+        { t: `Firmar sin leer (${$(v)})`, a: () => { cobra(v); M.cambiarRep(-14); return `Te da ${$(v)}. Lo que firmaste decía: «Voy a hablar mal de mí mism[o|a] en todo el barrio». Y lo haces, dormid[o|a].`; } },
       ]; },
     },
     tlaloc: {
@@ -280,7 +280,7 @@ globalThis.HISTORIA = (() => {
     },
     xolotl: {
       cara: 'xolotl', dios: '#e08a3a', cap: 4,
-      texto: () => veces('xolotl') ? turno('xolotl', ['Guau. Digo: buenas. Hoy no traigo a nadie: es mi día libre. ¿Hay panza que rascar? La mía.', 'Guau. Perdón por el tapete: le di tres vueltas antes de echarme. ¿Estorbo? Ya sé que estorbo. ¿Me rasca?', 'Guau. Disculpe: pasó un gato y perdí la compostura. ¿En qué íbamos? Ah, sí: en mi panza. ¿Me rasca?'], 1) : 'Guau. Buenas. Soy Xólotl: ayudo a la gente a cruzar el río cuando ya se fue. Usted no, tranquilo. Vengo a dejar un recordatorio de pago… y a ver si hay huesito.',
+      texto: () => veces('xolotl') ? turno('xolotl', ['Guau. Digo: buenas. Hoy no traigo a nadie: es mi día libre. ¿Hay panza que rascar? La mía.', 'Guau. Perdón por el tapete: le di tres vueltas antes de echarme. ¿Estorbo? Ya sé que estorbo. ¿Me rasca?', 'Guau. Disculpe: pasó un gato y perdí la compostura. ¿En qué íbamos? Ah, sí: en mi panza. ¿Me rasca?'], 1) : 'Guau. Buenas. Soy Xólotl: ayudo a la gente a cruzar el río cuando ya se fue. Usted no, tranquil[o|a]. Vengo a dejar un recordatorio de pago… y a ver si hay huesito.',
       ops: () => { const c = escala(0.06); return [
         { t: 'Rascarle la panza', a: () => 'Mueve la pata. Mueve las dos. Tiembla el local. «Usted cruza gratis», dice con la lengua de fuera.' + favor('xolotl') },
         ...merca('flauta', 2, '«La iba a enterrar, pero desafina hasta abajo de la tierra.»'),
@@ -311,7 +311,7 @@ globalThis.HISTORIA = (() => {
     },
     cateo: {
       cara: 'policia',
-      texto: () => turno('cateo', ['Recibimos un reporte de mercancía robada. ¿Me permite ver su bodega?', 'Otro reporte, y otra vez con su domicilio. O alguien no lo quiere, o usted no escarmienta. ¿Me permite la bodega?', 'Ya me sé de memoria el camino a su bodega. No es un cumplido. Hay otro reporte. ¿Me permite?']),
+      texto: () => turno('cateo', ['Recibimos un reporte de mercancía robada. ¿Me permite ver su bodega?', 'Otro reporte, y otra vez con su domicilio. O alguien no l[o|a] quiere, o usted no escarmienta. ¿Me permite la bodega?', 'Ya me sé de memoria el camino a su bodega. No es un cumplido. Hay otro reporte. ¿Me permite?']),
       ops: () => { const rob = S().inv.filter(i => i.robado); const c = escala(0.6); return [
         { t: 'Abrirle la bodega', a: () => { if (!rob.length) { M.cambiarRep(4); return 'No encuentra nada. Se disculpa y hasta compra un llavero imaginario.'; }
           rob.forEach(i => M.quitar(i.id)); const p = paga(Math.min(S().efectivo, c)); M.cambiarRep(-8); return `Decomisa lo robado (${nombra(rob)}) y te multa${p ? ` con ${$(p)}` : ', aunque no traigas ni un peso'}.`; } },
@@ -344,7 +344,7 @@ globalThis.HISTORIA = (() => {
     },
     serenata: {
       cara: 'mariachi', cada: 34, si: s => s.dia >= 4,
-      texto: () => 'Compadre, tengo serenata a las ocho y el trompetista se casó ayer. Con la muchacha de la serenata. Ayúdeme.',
+      texto: () => '[Compadre|Comadre], tengo serenata a las ocho y el trompetista se casó ayer. Con la muchacha de la serenata. Ayúdeme.',
       ops: () => { const c = escala(0.16), v = escala(0.05); return [
         { t: `Pagarle para que cante aquí afuera (${$(c)})`, si: S().efectivo >= c, no: 'No te alcanza', a: () => { paga(c); gente(2, 3); return 'Se avienta cuatro de las que duelen. Llora él, lloran los que iban pasando y tres días llega más gente.'; } },
         { t: `Prestarle para el taxi (${$(v)})`, si: S().efectivo >= v, no: 'No te alcanza', a: () => { paga(v); if (M.prob(0.55)) { cobra(v * 3); return `Regresa a medianoche, ronco y feliz. La suegra pagó la serenata: te da ${$(v * 3)}.`; } return `Se fue en micro y se quedó con ${$(v)}. Dejó dicho que canta en tu velorio.`; } },
@@ -353,10 +353,10 @@ globalThis.HISTORIA = (() => {
     },
     franela: {
       cara: 'vieneviene', cada: 28, calle: true, si: s => s.dia >= 3 && s.hist.cap < 4,
-      texto: () => 'Viene, viene, viene… ¡ahí! Le cuidé la entrada toda la mañana, jefe. Lo que sea su voluntad.',
+      texto: () => 'Viene, viene, viene… ¡ahí! Le cuidé la entrada toda la mañana, jef[e|a]. Lo que sea su voluntad.',
       ops: () => { const c = escala(0.04); return [
         { t: `Darle su propina (${$(c)})`, si: S().efectivo >= c, no: 'No te alcanza', a: () => { paga(c); M.cambiarRep(2); gente(1, 2); return 'Aparta la banqueta con dos cubetas y una silla. Dos días estaciona gente frente a tu puerta.'; } },
-        { t: 'Decirle que no tienes coche', a: () => '«Pues se lo cuidé igual, jefe. ¿A poco se lo robaron?» No hay cómo ganarle.' },
+        { t: 'Decirle que no tienes coche', a: () => '«Pues se lo cuidé igual, jef[e|a]. ¿A poco se lo robaron?» No hay cómo ganarle.' },
         { t: 'Pagarle con un vale', a: () => { M.cambiarRep(-2); return 'Lee el vale, lo dobla y lo guarda. Mañana, tu entrada amanece con una cubeta en medio.'; } },
       ]; },
     },
@@ -409,7 +409,7 @@ globalThis.HISTORIA = (() => {
     },
     chelo: {
       cara: 'abuela', cada: 38, si: s => s.dia >= 5,
-      texto: () => 'Mijo, ¿me cuidas a mi perico? Se llama Factura. Es muy callado… cuando duerme.',
+      texto: () => 'Mij[o|a], ¿me cuidas a mi perico? Se llama Factura. Es muy callado… cuando duerme.',
       ops: () => [
         { t: 'Cuidarlo con gusto', a: () => { M.programar('chelo2', 2); M.cambiarRep(2); return 'Factura se instala en la caja registradora y repite todos los precios.'; } },
         { t: 'Cobrarle la guardería', a: () => { const v = escala(0.15); cobra(v); return `Te paga ${$(v)} y te mira como si le hubieras cobrado el aire.`; } },
@@ -465,7 +465,7 @@ globalThis.HISTORIA = (() => {
     },
     turista: {
       cara: 'turista', cada: 36, si: s => s.dia >= 5,
-      texto: () => '¡Hola, amigo! Yo perder otra vez. ¿Este ser el museo de arte moderno? Yo pagar entrada.',
+      texto: () => '¡Hola, amig[o|a]! Yo perder otra vez. ¿Este ser el museo de arte moderno? Yo pagar entrada.',
       ops: () => { const v = escala(0.2); return [
         { t: `Cobrarle la entrada (${$(v)}) y darle el recorrido`, a: () => { cobra(v); M.cambiarRep(-1); return 'Se toma foto con la caja fuerte. «Muy conceptual.»'; } },
         { t: 'Explicarle dónde queda el museo', a: () => { M.cambiarRep(4); if (M.prob(0.4)) { gente(1, 3); return 'Te recomienda en un foro de viajeros. Llegará más gente tres días.'; } return 'Agradece y se va en la dirección contraria.'; } },
@@ -486,7 +486,7 @@ globalThis.HISTORIA = (() => {
     },
     billete: {
       cara: 'fortuna', cada: 30, si: s => s.dia >= 5,
-      texto: () => 'Me queda un cachito de la lotería, joven. Termina en el número de su suerte. ¿Cuál es? Ese mero.',
+      texto: () => 'Me queda un cachito de la lotería, [joven|señorita]. Termina en el número de su suerte. ¿Cuál es? Ese mero.',
       ops: () => { const c = escala(0.12); return [
         { t: `Comprar el cachito (${$(c)})`, si: S().efectivo >= c, no: 'No te alcanza', a: () => { paga(c); M.programar('billete2', 1, { c }); return 'Lo guardas junto a la caja. El sorteo es mañana.'; } },
         { t: 'Mejor no', a: () => '«Luego no diga que no le avisé.»' },
@@ -503,7 +503,7 @@ globalThis.HISTORIA = (() => {
       ops: () => [
         { t: 'Guardarle el cartel', a: () => { M.cambiarRep(1); gente(1, 2); return 'Lo cuelgas en la entrada. Vendes más linternas que nunca, y eso que no vendes linternas.'; } },
         { t: 'Preguntarle si acepta empeños', a: () => { const v = escala(0.1); cobra(v); return `Te paga ${$(v)} por escucharlo. «TOTAL, YA QUÉ.»`; } },
-        { t: S().infinito ? 'Decirle que tú ya lo viste' : 'Decirle que ya sabías la fecha', a: () => 'Se quita los audífonos. «¿En serio? …¿Y usted está tranquilo?» Te regala una estampita de San Judas, muy metalera.' },
+        { t: S().infinito ? 'Decirle que tú ya lo viste' : 'Decirle que ya sabías la fecha', a: () => 'Se quita los audífonos. «¿En serio? …¿Y usted está tranquil[o|a]?» Te regala una estampita de San Judas, muy metalera.' },
       ],
     },
     novia: {
@@ -521,7 +521,7 @@ globalThis.HISTORIA = (() => {
       ops: () => { const c = escala(0.12); return [
         ...merca('gusano', 2.1, '«Trátelo bien. Es muy sentido.»'),
         { t: `Poner una ronda para todos (${$(c)})`, si: S().efectivo >= c, no: 'No te alcanza', a: () => { paga(c); gente(2, 3); M.cambiarRep(2); return 'A la segunda ronda todos son compadres. A la tercera, padrinos. Tres días vuelven con más gente.'; } },
-        { t: 'Decirle que estás en horas de trabajo', a: () => '«¿Y yo qué estoy haciendo, mijo?» Buen punto.' },
+        { t: 'Decirle que estás en horas de trabajo', a: () => '«¿Y yo qué estoy haciendo, mij[o|a]?» Buen punto.' },
       ]; },
     },
     muneca: {
@@ -544,7 +544,7 @@ globalThis.HISTORIA = (() => {
     },
     campana: {
       cara: 'candidato', cada: 36, calle: true, si: s => s.dia >= 11,
-      texto: () => 'Vecino, su fachada necesita un cambio verdadero: mi cara, de seis metros. Le pago la lona. Y cuando gane, le pongo un puente. ¿Hay río? Le pongo río.',
+      texto: () => 'Vecin[o|a], su fachada necesita un cambio verdadero: mi cara, de seis metros. Le pago la lona. Y cuando gane, le pongo un puente. ¿Hay río? Le pongo río.',
       ops: () => { const v = escala(0.8); return [
         { t: `Colgarle la lona (${$(v)})`, a: () => { cobra(v); M.cambiarRep(-5); return `Cobras ${$(v)}. La lona tapa el sol, el letrero y a una paloma que vivía ahí. Los vecinos murmuran.`; } },
         { t: 'Pedirle que pavimente la cuadra', a: () => { if (M.prob(0.35)) { gente(3, 5); M.cambiarRep(8); return '¡Lo hace! En una sola noche y con su propio dinero. Nadie entiende nada. Cinco días hay más gente.'; } return 'Lo anota en una libreta llena de promesas. La libreta es muy gruesa.'; } },
@@ -553,7 +553,7 @@ globalThis.HISTORIA = (() => {
     },
     baile: {
       cara: 'sonidero', cada: 34, calle: true, si: s => s.dia >= 7 && s.hist.cap < 3,
-      texto: () => '¡Un saludo para el dueño de este local que me va a dejar conectar tres mil watts en su enchufe! ¡Cerramos la calle! ¡Va que va con la cumbia de los empeñados!',
+      texto: () => '¡Un saludo para [el dueño|la dueña] de este local que me va a dejar conectar tres mil watts en su enchufe! ¡Cerramos la calle! ¡Va que va con la cumbia de los empeñados!',
       ops: () => { const c = escala(0.15); return [
         { t: `Prestarle la luz (${$(c)} de recibo)`, si: S().efectivo >= c, no: 'No te alcanza', a: () => { paga(c); gente(3, 3); return 'Se va la luz en cuatro colonias, pero aquí se baila. Tres días la gente llega a preguntar por la cumbia y se queda a comprar.'; } },
         { t: 'Mandar un saludo por el micrófono', a: () => { M.cambiarRep(4); return '«¡Saludos a Doña Chelo, al Licenciado y a todos los que deben la renta!» La cuadra se siente vista.'; } },
@@ -571,7 +571,7 @@ globalThis.HISTORIA = (() => {
     },
     cabras: {
       cara: 'chupacabras', cada: 40, si: s => [2, 3].includes(s.hist.cap),
-      texto: () => 'Buenas noches, colega humano. Busco… una cabra. Para… abrazarla. ¿No? ¿Y una foto de una cabra? ¿Y un queso, aunque sea?',
+      texto: () => 'Buenas noches, colega human[o|a]. Busco… una cabra. Para… abrazarla. ¿No? ¿Y una foto de una cabra? ¿Y un queso, aunque sea?',
       ops: () => { const c = escala(0.07); return [
         { t: `Conseguirle un queso (${$(c)})`, si: S().efectivo >= c, no: 'No te alcanza', a: () => { paga(c); return 'Se le caen el bigote postizo y dos lágrimas. Te deja algo que traía en el portafolios. ' + regalo({ rarMin: 1, cat: 'rarezas' }); } },
         { t: 'Llamar a los periódicos', a: () => { gente(3, 3); M.cambiarRep(-2); return 'Posa para todas las fotos y en todas sale movido. Tres días llega gente a ver el charquito que dejó.'; } },
@@ -593,7 +593,7 @@ globalThis.HISTORIA = (() => {
       ops: () => { const c = escala(0.35); return [
         { t: `Comprarle una tira completa (${$(c)})`, si: S().efectivo >= c, no: 'No te alcanza', a: () => { paga(c); M.cambiarRep(4); return M.prob(0.6 + Math.min(10, M.hab('suerte')) * 0.02) ? '¡Y el número ganador es… el suyo! ' + regalo({ rarMin: 1, seguro: true }) : 'Se la saca el sacristán. Por tercer año seguido. Sor Presa ya lo tiene en la mira.'; } },
         { t: 'Donar una pieza para el premio', si: M.libres().some(i => !i.magia), no: 'No tienes qué donar', a: () => { const it = M.libres().filter(i => !i.magia).sort((a, b) => M.valorAparente(a) - M.valorAparente(b))[0]; M.quitar(it.id); M.cambiarRep(9); gente(2, 3); return `Donas ${minus(M.nombreObjeto(it))}. En la misa del domingo dicen tu nombre completo, y tres días te mandan clientela.`; } },
-        { t: 'Decirle que la suerte es pecado', a: () => '«Pecado es la gotera, hijito.» Y te deja un boleto pegado en la frente.' },
+        { t: 'Decirle que la suerte es pecado', a: () => '«Pecado es la gotera, hijit[o|a].» Y te deja un boleto pegado en la frente.' },
       ]; },
     },
     colmicoin: {
@@ -652,14 +652,14 @@ globalThis.HISTORIA = (() => {
     },
     pelea2: {
       cara: 'boxeador',
-      texto: () => '¡Jefe! ¡Ya terminó la pelea! ¿Quién ganó? No, en serio, ¿quién ganó?',
+      texto: () => '¡Jef[e|a]! ¡Ya terminó la pelea! ¿Quién ganó? No, en serio, ¿quién ganó?',
       ops: d => [{ t: 'Prender la tele', a: () => { if (M.prob(0.45)) { const v = M.redondear(d.c * 3); cobra(v); gente(2, 3); return `¡Ganó por nocaut! El otro se resbaló con su propia bata. Te tocan ${$(v)} y tu nombre sale en la tele, en un calzoncillo.`; } M.cambiarRep(1); return 'Perdió, pero de pie, dormido y saludando a su mamá. El público lo ovaciona. El dinero, ese sí, no vuelve.'; } }],
     },
     kermes: {
       cara: 'cura', cada: 45, si: s => s.dia >= 13,
-      texto: () => 'Hijo, viene la kermés. Hay registro civil de a mentiritas, tómbola y pozole de verdad. Falta un padrino de tómbola. Piénselo: Dios da ciento por uno, y yo doy recibo.',
+      texto: () => 'Hij[o|a], viene la kermés. Hay registro civil de a mentiritas, tómbola y pozole de verdad. Falta [un padrino|una madrina] de tómbola. Piénselo: Dios da ciento por uno, y yo doy recibo.',
       ops: () => { const c = escala(0.3), pir = barata(i => i.falso && i.falsoSabido); return [
-        { t: `Ser el padrino (${$(c)})`, si: S().efectivo >= c, no: 'No te alcanza', a: () => { paga(c); M.cambiarRep(10); gente(2, 3); return 'Te casan de a mentiritas con tres personas y ganas un sartén. La parroquia completa ya sabe dónde está tu tienda.'; } },
+        { t: `Ser [el padrino|la madrina] (${$(c)})`, si: S().efectivo >= c, no: 'No te alcanza', a: () => { paga(c); M.cambiarRep(10); gente(2, 3); return 'Te casan de a mentiritas con tres personas y ganas un sartén. La parroquia completa ya sabe dónde está tu tienda.'; } },
         { t: pir ? `Mandar a la tómbola una pirata: ${minus(M.nombreObjeto(pir))}` : 'Mandar una pieza pirata a la tómbola', si: !!pir, no: 'No tienes ninguna', a: () => { M.quitar(pir.id); if (M.prob(0.5)) { M.cambiarRep(5); return 'Se la saca el sacristán, que está feliz. Hay milagros que mejor no se revisan.'; } M.cambiarRep(-8); return 'Se la saca Valentina Lupa. Tarda cuatro segundos en darse cuenta y seis en contárselo a todos.'; } },
         { t: 'Decirle que luego lo ves', a: () => '«Eso le dijo Tomás a la fe.» No sabes si eso pasó, pero te da cosita.' },
       ]; },
@@ -691,7 +691,7 @@ globalThis.HISTORIA = (() => {
         ['¿Y tú qué querías que pasara?', '«Que la agarraran. De eso vivo.» Amarra la bolsa y se sube al caballo. «Pero vi a tu abuelo por la ventana, dale y dale. Es la única vez que me ha dado gusto perder.»']],
       b: 'Ofreció su oro en la puerta, y nadie lo agarró.' },
     luzbel: {
-      t: '¿Aquella noche? Llegué con trescientos cuarenta y siete contratos, con copia al carbón. Firmabas y te ibas a tu casa sano y salvo. El alma era un detallito. ¿Y qué crees? ¡Ni uno firmó!',
+      t: '¿Aquella noche? Llegué con trescientos cuarenta y siete contratos, con copia al carbón. Firmabas y te ibas a tu casa san[o|a] y salv[o|a]. El alma era un detallito. ¿Y qué crees? ¡Ni uno firmó!',
       ops: [['¿Ni uno?', '«Una maestra jovencita me regresó el suyo corregido con tinta roja. Siete faltas de ortografía.» Se limpia una lágrima que echa humo. «Y tenía razón.»'],
         ['Preguntarle si guardó alguno', 'Saca uno, amarillento. En el renglón de la firma, con letra de tu abuelo, dice: «No, gracias. Ya estoy en tratos con otro». «Qué educado», dice Luzbel. «Me ardió como nada.»']],
       b: 'Llevó 347 contratos y nadie le firmó.' },
@@ -804,16 +804,16 @@ globalThis.HISTORIA = (() => {
       ['lugar/negocio', [['mictlantecuhtli', 'normal', 690, .98]], 'Hace cuarenta años, un Día de Muertos, se fue la luz en el barrio. Y cuentan que la Muerte entró al negocio de tu abuelo Anselmo y pidió un café.', 'cuento-1'],
       ['lugar/negocio', [['mozo', 'piensa', 520, .9], ['mictlantecuhtli', 'piensa', 900, .98]], 'Él no se asustó: le acercó una silla, y regatearon siete horas. ¿Qué regateaban? Eso nadie lo sabe.', 'cuento-2'],
       ['lugar/negocio', [['mictlantecuhtli', 'feliz', 480, .98], ['mozo', 'enojo', 890, .9]], 'Al amanecer, tu abuelo firmó un papel y le dejó empeñado el barrio entero. Unos dicen que lo perdió jugando; otros, que lo vendió. Él nunca contó la verdad.', 'cuento-3'],
-      ['tienda/0', [['abuela', 'normal', 690, .86]], 'Tu abuelo murió el mes pasado, mijo. Te dejó el negocio y también la deuda. Si no la arreglas antes del Día de Muertos, la Muerte se queda con el barrio.', 'cuento-4'],
+      ['tienda/0', [['abuela', 'normal', 690, .86]], 'Tu abuelo murió el mes pasado, mij[o|a]. Te dejó el negocio y también la deuda. Si no la arreglas antes del Día de Muertos, la Muerte se queda con el barrio.', 'cuento-4'],
     ] },
     cap1: { n: 'Capítulo uno', t: 'La herencia', hojas: [['tienda/0', [['abuela', 'feliz', 500, .86], ['michi', '', 900, .5]], 'Te dejó un puesto de lámina, dos chácharas y un gato que manda. Compra barato, vende caro y paga tus cuentas cada semana. Y de aquella noche, no les creas todo a los vecinos.', 'cap-1']] },
-    cap2: { n: 'Capítulo dos', t: 'El pagaré', hojas: [['tienda/2', [['licenciado', 'piensa', 470, .84], ['nervioso', 'normal', 910, .84]], 'Ya estás en la Zona Industrial, mijo. Alguien de aquí guardó el papel que tu abuelo le firmó a la Muerte, pero le falta una hoja. Averigua qué decía.', 'cap-2']] },
-    cap3: { n: 'Capítulo tres', t: 'Los que no pagan renta', hojas: [['tienda/4', [['tlaloc', 'normal', 440, .92], ['xochiquetzal', 'feliz', 930, .92]], 'En el Pueblo Mágico, hasta los dioses salen de compras. Ellos sí se acuerdan de aquella noche, pero no la cuentan gratis. Hazles favores, mijo: los vas a querer de tu lado.', 'cap-3']] },
+    cap2: { n: 'Capítulo dos', t: 'El pagaré', hojas: [['tienda/2', [['licenciado', 'piensa', 470, .84], ['nervioso', 'normal', 910, .84]], 'Ya estás en la Zona Industrial, mij[o|a]. Alguien de aquí guardó el papel que tu abuelo le firmó a la Muerte, pero le falta una hoja. Averigua qué decía.', 'cap-2']] },
+    cap3: { n: 'Capítulo tres', t: 'Los que no pagan renta', hojas: [['tienda/4', [['tlaloc', 'normal', 440, .92], ['xochiquetzal', 'feliz', 930, .92]], 'En el Pueblo Mágico, hasta los dioses salen de compras. Ellos sí se acuerdan de aquella noche, pero no la cuentan gratis. Hazles favores, mij[o|a]: los vas a querer de tu lado.', 'cap-3']] },
     cap4: { n: 'Capítulo cuatro', t: 'De tú a tú', hojas: [['tienda/6', [['don', 'piensa', 440, .86], ['mictlantecuhtli', 'normal', 930, .98]], 'Aquí en La Torre vive Don Nicanor, un viejo que ya no puede dormir. Él estuvo aquella noche y algo esconde. Sácaselo pronto, que la Muerte ya viene a cobrar.', 'cap-4']] },
     cap5: { n: 'Lo que contó el gato', t: 'La noche del apagón', hojas: [      // la cuenta el Licenciado: fue el notario y es el único que se acuerda
-      ['lugar/aquella', [['gato', 'normal', 330, .74], ['mictlantecuhtli', 'normal', 860, .98]], 'Yo estaba ahí, joven, y doy fe. Se fue la luz y todos prendieron velas. Pero en el sótano había catorce cajas de cuetes. La Muerte llegó temprano, con su lista: íbamos a morir todos.', 'verdad-1'],
-      ['lugar/aquella', [['mozo', 'piensa', 500, .9], ['mictlantecuhtli', 'feliz', 900, .98]], 'El último de la lista era usted, que estaba naciendo en el cuarto de atrás. A la Muerte le gustó el café y le dijo a Don Anselmo: «Escoge a uno. Te lo regalo».', 'verdad-2'],
-      ['lugar/aquella', [['mozo', 'feliz', 690, .96]], 'Cualquiera habría escogido a su nieto, y ya. Don Anselmo miró la puerta del cuarto, miró la lista y preguntó: «¿Y al mayoreo?»', 'verdad-3'],
+      ['lugar/aquella', [['gato', 'normal', 330, .74], ['mictlantecuhtli', 'normal', 860, .98]], 'Yo estaba ahí, [joven|señorita], y doy fe. Se fue la luz y todos prendieron velas. Pero en el sótano había catorce cajas de cuetes. La Muerte llegó temprano, con su lista: íbamos a morir todos.', 'verdad-1'],
+      ['lugar/aquella', [['mozo', 'piensa', 500, .9], ['mictlantecuhtli', 'feliz', 900, .98]], '[El último|La última] de la lista era usted, que estaba naciendo en el cuarto de atrás. A la Muerte le gustó el café y le dijo a Don Anselmo: «Escoge a uno. Te lo regalo».', 'verdad-2'],
+      ['lugar/aquella', [['mozo', 'feliz', 690, .96]], 'Cualquiera habría escogido a su niet[o|a], y ya. Don Anselmo miró la puerta del cuarto, miró la lista y preguntó: «¿Y al mayoreo?»', 'verdad-3'],
       ['lugar/aquella', [['fortuna', 'normal', 200, .68], ['relojero', 'normal', 400, .68], ['maestra', 'normal', 590, .68], ['pinceles', 'normal', 790, .68], ['moza', 'normal', 985, .68], ['gato', 'normal', 1180, .62]], 'Regatearon siete horas, y todos dejamos algo en prenda. Fortuna, su suerte. Don Segundo y Miss Regla, su boda. Pinceles, su firma. Doña Chelo, su último baile. Y un servidor, la voz.', 'verdad-4'],
       ['lugar/aquella', [['socio', 'piensa', 430, .84], ['mozo', 'normal', 850, .94]], 'Nicanor dijo que iba por cigarros y no volvió. Don Anselmo dejó sus recuerdos, uno por año; el último, el nombre de usted. Así nos consiguió cuarenta años más de vida a todos.', 'verdad-5'],
     ] },
@@ -823,13 +823,13 @@ globalThis.HISTORIA = (() => {
     ? 'La línea 13 baja derecho y no para. El chofer es un perro pelón que casi no habla. «Guau. Su boleto… Ah, no trae. Hoy pasa de cortesía. Del regreso no sé nada: casi nunca me lo piden.»'
     : S().bar?.tes.includes('xolotl') ? 'La línea 13 baja derecho y no para. Antes de arrancar, Xólotl te da el boleto que te apartó aquella noche. «Nunca lo usó», te dice. Ya está pagado y no trae fecha.'
     : 'La línea 13 baja derecho y no para. «Aquella noche aparté trescientos cuarenta y siete lugares y no subió nadie», te cuenta Xólotl. «Ha sido mi mejor noche.» Te da tu boleto: ya está pagado y no trae fecha.']] };
-  LAMINAS.tlalocan = { n: 'Capítulo tres', t: 'El reino del agua', b: 'Entrar', hojas: [['tienda/tlalocan', [['tlaloc', 'feliz', 470, .92], ['ajolote', 'feliz', 930, .8]], 'Te fuiste en trajinera hasta el último canal, mijo, el que no viene en el mapa. Cruzaste una cascada y ahí estaba el Tlalocan, donde nunca deja de llover. Abre con confianza, que te invitaron.', 'reino-1']] };
-  LAMINAS.sol = { n: 'Capítulo cuatro', t: 'Arriba del último piso', b: 'Entrar', hojas: [['tienda/sol', [['huitzilopochtli', 'feliz', 470, .92], ['colibri', 'normal', 930, .8]], 'Apretaste el último botón del elevador, mijo, y todavía subió más. Se abrió la puerta y eran las doce del día. Aquí siempre son las doce. Es la Casa del Sol. Los que viven aquí lo vieron todo aquella noche, y como testigos pesan mucho.', 'reino-2']] };
+  LAMINAS.tlalocan = { n: 'Capítulo tres', t: 'El reino del agua', b: 'Entrar', hojas: [['tienda/tlalocan', [['tlaloc', 'feliz', 470, .92], ['ajolote', 'feliz', 930, .8]], 'Te fuiste en trajinera hasta el último canal, mij[o|a], el que no viene en el mapa. Cruzaste una cascada y ahí estaba el Tlalocan, donde nunca deja de llover. Abre con confianza, que te invitaron.', 'reino-1']] };
+  LAMINAS.sol = { n: 'Capítulo cuatro', t: 'Arriba del último piso', b: 'Entrar', hojas: [['tienda/sol', [['huitzilopochtli', 'feliz', 470, .92], ['colibri', 'normal', 930, .8]], 'Apretaste el último botón del elevador, mij[o|a], y todavía subió más. Se abrió la puerta y eran las doce del día. Aquí siempre son las doce. Es la Casa del Sol. Los que viven aquí lo vieron todo aquella noche, y como testigos pesan mucho.', 'reino-2']] };
   const FINALES = {
     mesa: { t: 'Un lugar en la mesa', c: 'mictlantecuhtli', g: 'feliz', x: 'La Muerte firma, sopla la tinta y te devuelve el pagaré hecho avioncito. Cada noviembre llega temprano, se limpia los pies y se sienta junto a tu abuelo. Toma tres tazas y repite pan. Esa noche no trabaja: por primera vez tiene a dónde ir.' },
     libre: { t: 'El barrio no se empeña', c: 'anselmo', g: 'feliz', x: 'La Muerte rompe el pagaré en pedacitos y los avienta como confeti. Arriba, el barrio amanece como si nada: ladra un perro, pasa el gas y alguien pide fiado. Tu abuelo no puede volver… pero le dieron permiso cada noviembre, y ya apartó silla.' },
     medias: { t: 'Trato a medias', c: 'mictlantecuhtli', g: 'piensa', x: 'La Muerte se queda con una sola cosa: los lunes. Desde entonces, en el barrio la semana empieza en martes. Nadie los ha reclamado. Doña Chelo dice que fue el mejor negocio de la familia.' },
-    nombre: { t: 'El nuevo Colmillo', c: 'anselmo', g: 'normal', x: 'Empeñaste tu nombre y el barrio quedó libre. De día atiendes arriba; de noche, abajo, junto a tu abuelo. En el Mictlán también hace falta quien compre barato y venda caro. Y hay baile los jueves.' },
+    nombre: { t: '[El nuevo|La nueva] Colmillo', c: 'anselmo', g: 'normal', x: 'Empeñaste tu nombre y el barrio quedó libre. De día atiendes arriba; de noche, abajo, junto a tu abuelo. En el Mictlán también hace falta quien compre barato y venda caro. Y hay baile los jueves.' },
     perdido: { t: 'Se empeñó el barrio', c: 'mictlantecuhtli', g: 'feliz', x: 'El barrio completo amanece en el Mictlán, con todo y tianguis. Resulta que allá nadie sabía hacer tacos. A la semana ya hay fila, sonidero y vieneviene. La Muerte pide fiado. Tú sigues abriendo la cortina.' },
     quiebra: { t: 'Se bajó la cortina', c: 'abuela', g: 'piensa', x: 'No alcanzó para las cuentas. Doña Chelo dice que tu abuelo tronó dos veces antes de hacerla, y las dos por prestarle al compadre. El pagaré sigue en el cajón. Todavía hay tiempo de volver a empezar.' },
     fortuna: { t: '¡Puro colmillo!', c: 'abuela', g: 'feliz', x: 'Juntaste $25,000,000. En el barrio ya no preguntan por tu abuelo: preguntan por ti, y te piden prestado.' },
@@ -838,7 +838,7 @@ globalThis.HISTORIA = (() => {
 
   /* ===== el diario del abuelo ===== */
   const PAGINAS = [
-    { id: 'ido', si: () => true, t: 'Si lees esto, ya me fui', x: 'No llores, mijo: barre. Hay café en la lata azul. El gato manda. Lo de la deuda te lo explico más adelante, cuando ya no te puedas salir.' },
+    { id: 'ido', si: () => true, t: 'Si lees esto, ya me fui', x: 'No llores, mij[o|a]: barre. Hay café en la lata azul. El gato manda. Lo de la deuda te lo explico más adelante, cuando ya no te puedas salir.' },
     { id: 'reglas', si: s => s.dia >= 3, t: 'Reglas del regateo', x: 'Uno: el primero que habla, pierde. Dos: yo siempre hablé primero. Tres: si te dicen «última palabra», todavía hay otra.' },
     { id: 'raros', si: s => s.dia >= 6, t: 'Lo raro se huele', x: 'A veces entra alguien con un tesoro y cree que trae un pisapapeles. No le digas nada. Tampoco le mientas. Tú nada más respira despacio.' },
     { id: 'colmillo', si: s => s.fragmentos.length >= 1, t: 'Mi colmillo', x: 'Este diente me lo bañó en oro la Muerte: es el sello del trato. Lo partí en cuatro: uno lo enterré y los demás los repartí entre gente que no se habla, para que nadie los juntara. Fue mi mejor idea y la más estorbosa.' },
@@ -849,16 +849,16 @@ globalThis.HISTORIA = (() => {
     { id: 'letra', si: s => s.enc.vistos.charronegro || s.enc.vistos.luzbel, t: 'De los que regalan', x: 'Con el diablo sí se puede negociar. Lo que no se puede es ganarle a la letra chiquita. Si algo te sale gratis, es que el precio eres tú.' },
     { id: 'boletas', si: s => s.enc.vistos.caja, t: 'Siete boletas', x: 'Deber dinero no me quita el sueño. Esas siete boletas, sí. Son de gente que me saluda todos los días y que ya no se acuerda de lo que dejó. Si no alcanzo a devolverlas, te las encargo.' },
     { id: 'solo', si: s => s.hist.cap >= 3 && s.hist.favores.length >= 2, t: 'Testigos', x: 'Esa noche hubo mucha gente, y ninguno se acuerda. Mejor: así no me dan las gracias. Pero si un día te toca regatear con la Muerte, lleva testigos. Entre más raros, mejor: a los raros los respeta mucho.' },
-    { id: 'olvido', si: s => s.enc.vistos.recuerdo0 && s.dia > s.enc.vistos.recuerdo0 + 2, t: 'Por si se me va', x: 'Apunto, porque se me va. El café está en la lata azul. El gato no es gato. La señora que viene diario es importante: preguntarle quién es. El niño se llama…' },
+    { id: 'olvido', si: s => s.enc.vistos.recuerdo0 && s.dia > s.enc.vistos.recuerdo0 + 2, t: 'Por si se me va', x: 'Apunto, porque se me va. El café está en la lata azul. El gato no es gato. La señora que viene diario es importante: preguntarle quién es. [El niño|La niña] se llama…' },
     { id: 'enfrente', si: s => s.enc.vistos.renata3 || s.enc.vistos.pinceles3, t: 'Los de enfrente', x: 'El local de la esquina era grande: dos puertas, dos apellidos y una sola caja. Nos peleamos y cada quien jaló con su mitad. Si un día alguien de allá cruza la calle, sírvele café. Aunque sea un Garra. Sobre todo si es un Garra.' },
     { id: 'mayoreo', si: s => s.enc.f.verdad, t: 'Lo que costó', x: 'Trescientos cuarenta y siete vecinos, cuarenta años cada uno. Sale a muy buen precio por cabeza. Es el mejor negocio que he hecho en mi vida, y no se lo puedo presumir a nadie.' },
     { id: 'caracol', si: s => s.enc.f.verdad && s.hist.pag.includes('mayoreo'), t: 'El caracol', x: 'Aquella noche soplé el caracol que me dio un señor con plumas, por si alguien contestaba. Contestaron todos. Nadie traía plan, pero cada quien hizo lo que pudo. Pregúntales qué hicieron: a mí ya se me está borrando.' },
     { id: 'lluvia', si: s => s.hist.invita.tlalocan, t: 'Donde siempre llueve', x: 'Fui una vez, de joven. Ahí uno se enoja y no se puede ir, porque está lloviendo. Así aprendí a regatear: esperando a que se les pase.' },
     { id: 'arriba', si: s => s.hist.invita.sol, t: 'Más arriba del último piso', x: 'Dicen que arriba del último piso hay otro, donde siempre es mediodía. Nunca subí. Me dio pena que se me vieran los remiendos: allá no hay sombra donde esconder nada.' },
-    { id: 'nino', si: s => s.enc.f.nombreAbuelo, t: 'El niño', x: () => `Se llama ${S().nombre}. Lo escogí yo.` },
+    { id: 'nino', si: s => s.enc.f.nombreAbuelo, t: '[El niño|La niña]', x: () => `Se llama ${S().nombre}. Lo escogí yo.` },
     { id: 'nicanor', si: s => s.fragmentos.length >= 3, t: 'Nicanor', x: 'Fuimos compadres. Luego fuimos socios. Luego ya no fuimos. Sé lo que hizo y sé que no duerme. Con eso me basta.' },
     { id: 'risa', si: s => s.hist.cap >= 4, t: 'La risa', x: 'En siete horas de regateo, la Muerte se rio una vez, cuando se me cayó la dentadura. Fue cuando más me bajó. Ahí te lo dejo.' },
-    { id: 'ultima', si: s => s.fragmentos.length >= 4 && !s.infinito, t: 'Última hoja', x: 'Si juntaste los cuatro pedazos, ya tienes más colmillo que yo. Ve, siéntate derecho y no aceptes la primera. Luego me cuentas. Yo invito el café.' },
+    { id: 'ultima', si: s => s.fragmentos.length >= 4 && !s.infinito, t: 'Última hoja', x: 'Si juntaste los cuatro pedazos, ya tienes más colmillo que yo. Ve, siéntate derech[o|a] y no aceptes la primera. Luego me cuentas. Yo invito el café.' },
   ];
   /** Cada mañana aparece, cuando mucho, una hoja nueva. */
   function amanece(aviso) {
@@ -891,7 +891,7 @@ globalThis.HISTORIA = (() => {
     const chiste = Math.min(0.95, 0.3 + M.hab('carisma') * 0.03 + (f('chiste') ? 0.25 : 0) + (f('consejo') ? 0.1 : 0)), vol = Math.min(0.75, (B?.pVolado() || 0.5) + (f('suerteDevuelta') ? 0.08 : 0));
     const sello = s.reliquia === 'guardada' || fr >= 4 && !s.reliquia ? 32 : s.reliquia === 'museo' ? 26 : s.reliquia === 'vendida' ? (f('perdon') ? 20 : 0) : fr * 5;
     const L = [
-      { k: 'cuentas', t: 'Enseñarle las cuentas', d: `Tu patrimonio: ${M.corto(pat)}`, v: pc >= 1 ? 38 : Math.round(Math.pow(pc, 0.6) * 32), a: () => pc >= 1 ? 'Pone el dedo en el total. Lo recorre dos veces. «El barrio vale veinticinco millones, y tú traes más que eso. Así ya no pareces deudor… pareces socio.»' : `Revisa la libreta hoja por hoja. «Empezaste con dos chácharas y un gato. No está mal.»` },
+      { k: 'cuentas', t: 'Enseñarle las cuentas', d: `Tu patrimonio: ${M.corto(pat)}`, v: pc >= 1 ? 38 : Math.round(Math.pow(pc, 0.6) * 32), a: () => pc >= 1 ? 'Pone el dedo en el total. Lo recorre dos veces. «El barrio vale veinticinco millones, y tú traes más que eso. Así ya no pareces deudor[|a]… pareces soci[o|a].»' : `Revisa la libreta hoja por hoja. «Empezaste con dos chácharas y un gato. No está mal.»` },
       { k: 'boletas', t: f('copia') ? 'Leerle la cláusula nueve' : 'Poner las boletas en la mesa', d: `Devolviste ${dv} de 7${f('copia') ? '. Traes la copia certificada' : ''}`, v: dv * (f('copia') ? 6 : 4), a: () => f('copia') ? 'La hoja viene mordida, húmeda y con sello. «Las prendas se pueden desempeñar.» Lee de reojo al Licenciado. «Así que te la comiste.» El gato ni parpadea.' : 'Las pones en fila. Las acaricia con un hueso, como quien ve fotos viejas. «Estas las di por perdidas», dice. No suena enojado.' },
       { k: 'sello', t: 'Poner el Colmillo de Oro en la mesa', d: s.reliquia === 'museo' ? 'La doctora te lo prestó una noche' : s.reliquia === 'vendida' ? 'Don Nicanor lo trae' : `Traes ${fr} de 4 pedazos`, v: sello, a: () => sello >= 20 ? 'El sello encaja en el pagaré y el papel tiembla. «Quien lo trae, puede reclamar», lee, muy a su pesar.' : 'Los pedazos no completan la frase. «Vale por un… ¿por un qué?» Pero le hacen ruido.' },
       { k: 'dioses', t: 'Llamar a tus testigos', d: fav.length ? `Te deben ${conteo(fav.length, 'favor', 'favores')}${tes ? `. ${tes === 1 ? 'Uno ya te contó' : tes + ' ya te contaron'} lo que ${tes === 1 ? 'vio' : 'vieron'}` : ''}` : 'Nadie del más allá te debe nada', v: Math.min(36, fav.length * 4 + tes * 2), a: () => `${mayus(lista([...fav.slice(0, 4).map((x, i) => i ? GE.P[x].n.replace(/^(Un|La|El) /, y => y.toLowerCase()) : GE.P[x].n), ...(fav.length > 4 ? [`${fav.length - 4} más`] : [])]))} ${fav.length === 1 ? 'se asoma' : 'se asoman'} entre las veladoras. «¿Todos estos vienen… por ti?» Se acomoda el penacho, con nervios.` },
@@ -961,7 +961,7 @@ globalThis.HISTORIA = (() => {
   const COMO = {
     mesa: 'Se queda con la pluma en el aire. En todos los siglos, nadie se lo había preguntado. «Una silla», dice al fin, muy bajito. «Que un día, uno nada más, alguien me guarde una silla.»',
     abuelo: 'Tu abuelo sale de entre las veladoras, se quita el sombrero y dice tu nombre completo, sin equivocarse. «Ese no está en venta. Ese lo escogí yo.» La tinta, por fin, se seca.',
-    boleto: 'Lo lee por los dos lados. «Viaje pagado. Pagó: Anselmo Colmillo.» Voltea a ver a tus testigos, y todos dicen que sí. Busca la fecha. No trae. «¿Y cuándo lo piensas usar?» «Cuando sea viejito», le dices. Le hace un hoyito en la orilla, con mucho cuidado. «Es válido.»',
+    boleto: 'Lo lee por los dos lados. «Viaje pagado. Pagó: Anselmo Colmillo.» Voltea a ver a tus testigos, y todos dicen que sí. Busca la fecha. No trae. «¿Y cuándo lo piensas usar?» «Cuando sea viejit[o|a]», le dices. Le hace un hoyito en la orilla, con mucho cuidado. «Es válido.»',
     copia: '«Vuelvan las siete a sus dueños y el barrio volverá al suyo.» Afuera pasan siete palomas de papel. La Muerte las cuenta. Busca una octava. No hay. «Pues… me ganaron.»',
     volado: 'La moneda sube, sube y no baja. Los dos se asoman. Cae en la taza de café. Águila.',
     pierde: 'La moneda sube, brilla y cae. Sol. Tú ya lo sabías desde que la aventaste. «Fue un gusto», dice la Muerte, y te acerca una silla. La de adentro.',
@@ -998,7 +998,7 @@ globalThis.HISTORIA = (() => {
       bo('voz') === 3 && ['Reabre la Notaría Trece', 'Horario: de sol a sol, si hay sol. El Lic. Bigotes cobra en sobres del húmedo.'],
       bo('recuerdos') === 3 && ['Un fantasma que saluda por nombre', 'En El Colmillo espantan, pero con mucha educación. Se sabe hasta el segundo nombre de todos.'],
       f('tandaBarrio') && ['Nadie vendió', 'La fonda, la peluquería y el puesto de Doña Petra siguen donde estaban, y con los mismos precios de antes de la inflación.'],
-      f('fonda') && ['La fonda tiene nuevo dueño', 'Es quien atiende El Colmillo. Lava trastes los martes.'],
+      f('fonda') && ['La fonda tiene [nuevo dueño|nueva dueña]', 'Es quien atiende El Colmillo. Lava trastes los martes.'],
       s.reliquia === 'museo' && ['El museo rompe récord', 'La pieza más vista es el Colmillo de Oro. La segunda, una dentadura que nadie reclama.'],
       s.hist.vivio.tlalocan && ['Llueve parejito en la milpa', 'Don Chuy mandó una canasta de elotes a un canal que no viene en el mapa. Se la regresaron vacía, mojada y con las gracias.'],
       s.hist.vivio.sol && ['El elevador de La Torre tiene un botón de más', 'El técnico ha subido tres veces a revisarlo. Baja bronceado y no quiere hablar del tema.'],

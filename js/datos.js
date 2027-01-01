@@ -258,6 +258,13 @@ globalThis.DATOS = (() => {
     suerte:      { n: 'Suerte',               d: 'Llega más gente y te toca mejor mercancía.' },
   };
 
+  /* Con quién juegas. Cada quien salió a un abuelo y de ahí saca su ventaja, una vez al día («familia», en motor.js).
+     modo y por: a quién le mejora el precio y cuánto. Jugando miles de partidas con el robot quedan parejos; si se mueve, volver a medir con herramientas/pruebas/pareja.py */
+  const NIETOS = {
+    f: { cara: 'nieta', gesto: 'normal', n: 'La nieta', d: 'Salió a su abuela: nadie le ve la cara.', v: 'Compra mejor: cada día, al primero que le vende algo le saca rebaja.', modo: 'compra', por: 0.9 },
+    m: { cara: 'nieto', gesto: 'feliz', n: 'El nieto', d: 'Salió a su abuelo: convence a cualquiera.', v: 'Vende mejor: cada día, al primero que le compra algo le saca un extra.', modo: 'venta', por: 1.08 },
+  };
+
   const EMPLEADOS = {
     dependiente: { n: 'Merolico',          nf: 'Merolica',           hab: 'carisma',     d: 'Le vende hielo a un pingüino. Suma labia: 1 punto por estrella.' },
     analista:    { n: 'Contador',          nf: 'Contadora',          hab: 'competencia', d: 'Le sabe a los números y a las facturas. Suma ojo de buen cubero: 1 punto por estrella.' },
@@ -300,12 +307,12 @@ globalThis.DATOS = (() => {
     raro:    { n: 'Sale lo raro', d: 'Llega uno menos, pero traen mejores piezas.', ven: 0.9, raro: 1.6, gente: -1 },
   };
 
-  const FAMA = ['Chalán', 'Aprendiz', 'Marchante', 'Regateador', 'Colmilludo', 'Gran Colmilludo', 'Leyenda del barrio'];
+  const FAMA = ['Chal[án|ana]', 'Aprendiz', 'Marchant[e|a]', 'Regateador[|a]', 'Colmillud[o|a]', 'Gran Colmillud[o|a]', 'Leyenda del barrio'];
   const FAMA_MIN = [0, 4, 9, 14, 20, 27, 34];
   const TOPE_PRESTAMO = [1500, 5000, 20000, 70000, 250000, 800000, 2500000];
 
   const REPUTACION = [
-    [-60, 'Rata de dos patas'], [-30, 'Transa'], [-8, 'Medio chueco'], [12, 'Ni fu ni fa'], [35, 'Buena onda'], [65, 'De palabra'], [101, 'Santo patrono'],
+    [-60, 'Rata de dos patas'], [-30, 'Transa'], [-8, 'Medio chuec[o|a]'], [12, 'Ni fu ni fa'], [35, 'Buena onda'], [65, 'De palabra'], [101, '[Santo patrono|Santa patrona]'],
   ];
 
   /* Lo que cambia con la dificultad.
@@ -471,8 +478,8 @@ globalThis.DATOS = (() => {
     ['legendario', 'De esto se habla', 'Ten un objeto legendario.'],
     ['mitico', 'Imposible, pero cierto', 'Ten un objeto mítico.'],
     ['falso', 'A mí no me engañas', 'Descubre 10 piezas piratas antes de comprarlas.'],
-    ['replica', 'Pirata, pero honrado', 'Convierte un falso en réplica declarada.'],
-    ['empeno', 'Tío prestamista', 'Cobra 5 empeños.'],
+    ['replica', 'Pirata, pero honrad[o|a]', 'Convierte un falso en réplica declarada.'],
+    ['empeno', '[Tío|Tía] prestamista', 'Cobra 5 empeños.'],
     ['hipnosis', 'Limpia con huevo', 'Pídele una limpia a tu curandero.'],
     ['equipo', 'Ya somos banda', 'Ten 4 empleados al mismo tiempo.'],
     ['subasta', 'A la una, a las dos…', 'Gana una subasta.'],
@@ -482,7 +489,7 @@ globalThis.DATOS = (() => {
     ['tlalocan', 'Llueva o truene', 'Pon tu puesto en el Tlalocan.', 3],
     ['torre', 'Ya eres gente bonita', 'Múdate a La Torre.'],
     ['sol', 'Más arriba no hay', 'Pon tu puesto en la Casa del Sol.', 4],
-    ['respetable', 'Santo patrono', 'Llega a la mejor reputación.'],
+    ['respetable', '[Santo patrono|Santa patrona]', 'Llega a la mejor reputación.'],
     ['criminal', 'Rata de dos patas', 'Llega a la peor reputación.'],
     ['millon', 'Primer millón', 'Alcanza un patrimonio de $1,000,000.'],
     ['catalogo', '¡Lotería!', 'Descubre todos los tipos de objeto.'],
@@ -493,7 +500,7 @@ globalThis.DATOS = (() => {
     ['poder5', 'Ya parece altar', 'Ten 5 objetos con poder al mismo tiempo.'],
     ['limpia', 'Con ruda y con huevo', 'Quítale la maldición a un objeto.'],
     ['favor', 'Con los de arriba', 'Gánate el favor de un dios.', 3],
-    ['favor7', 'Compadre de los dioses', 'Junta 7 favores.', 3],
+    ['favor7', '[Compadre|Comadre] de los dioses', 'Junta 7 favores.', 3],
     ['gente40', 'Todo el barrio', 'Conoce a 40 personas.'],
     ['gente', 'Hasta el gato te saluda', 'Conoce a toda la clientela.'],
     ['fortuna', 'Con Colmillo', 'Junta los $25,000,000 del pagaré.', 2],
@@ -503,7 +510,7 @@ globalThis.DATOS = (() => {
     ['boletas7', 'Cuentas claras', 'Devuelve las siete boletas.'],
     ['apagon', 'La noche del apagón', 'Descubre qué pasó de verdad aquella noche.', 2],
     ['mesa', 'Siempre cabe otra silla', 'Dale a la Muerte un lugar en la mesa.', 5],
-    ['encargo10', 'Se lo consigo, jefe', 'Entrega 10 encargos.'],
+    ['encargo10', 'Se lo consigo, jef[e|a]', 'Entrega 10 encargos.'],
     ['sala', 'Favor de no recargarse', 'Llena una sala de la vitrina.'],
     ['salas8', 'Museo de barrio', 'Llena las ocho salas de la vitrina.'],
     ['estilo', 'Quedó de revista', 'Completa un estilo en tu local.'],
@@ -530,7 +537,7 @@ globalThis.DATOS = (() => {
     recuperaTienda: 0.6,  // lo que te devuelven del local anterior
   };
 
-  return { RAREZAS, ESTADOS, CATS, TIPOS, MAGICOS, CLASES, PODERES, DUENOS, SUCESOS, RASGOS, HABILIDADES, EMPLEADOS, SUELDOS, TIENDAS, LOCALES_V3, CANALES, FAMA, FAMA_MIN,
+  return { RAREZAS, ESTADOS, CATS, TIPOS, MAGICOS, CLASES, PODERES, DUENOS, SUCESOS, RASGOS, HABILIDADES, NIETOS, EMPLEADOS, SUELDOS, TIENDAS, LOCALES_V3, CANALES, FAMA, FAMA_MIN,
     TOPE_PRESTAMO, REPUTACION, DIFICULTADES, INVERSIONES, LUJOS, NOTICIAS, RELLENO, PREGUNTAS, LOGROS, REGLAS,
     TIPO: Object.fromEntries([...TIPOS, ...MAGICOS].map(t => [t.id, t])) };
 })();

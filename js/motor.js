@@ -36,9 +36,9 @@ globalThis.MOTOR = (() => {
   const LINAJE = D.TIENDAS.map(t => ['', 'Con papeles', 'De galería', 'De colección privada'][t.cap - 1]);
   const LUGAR = Object.fromEntries(D.TIENDAS.map((t, i) => [t.id, i]));
 
-  function nueva({ nombre = 'Colmillo', dif = 'normal', semilla = Date.now() } = {}) {
+  function nueva({ nombre = 'Colmillo', dif = 'normal', semilla = Date.now(), g } = {}) {   // g: 'f' la nieta, 'm' el nieto. Las partidas de antes de que se pudiera escoger no lo traen y te tratan de hombre
     S = {
-      v: 4, nombre, dif, rng: semilla | 0, sig: 1,
+      v: 4, nombre, ...(D.NIETOS[g] && { g }), dif, rng: semilla | 0, sig: 1,
       dia: 1, fase: 'manana', efectivo: D.DIFICULTADES[dif].efectivo, rep: 0, tienda: 0,
       hab: { carisma: 1, competencia: 1, percepcion: 1, suerte: 0 }, habHoy: false,
       inv: [], emp: [], candidatos: [], prestamos: [], inversiones: [], lujos: [], clientes: [],
@@ -115,8 +115,10 @@ globalThis.MOTOR = (() => {
     tlalocan: ['canal', 'orilla*', 'laguna*', 'chinampa de junto*', 'trajinera*'], sol: ['escalinata*', 'escalinata*', 'Casa del Sol*', 'escalinata*', 'nube*'],
     piso30: ['pasillo', 'pasillo', 'edificio', 'elevador', 'avión'], penthouse: ['pasillo', 'pasillo', 'edificio', 'elevador', 'avión'],
   };
+  /** Cómo te hablan según con quién juegas: «mij[o|a]», «[compadre|comadre]». Primero de hombre y luego de mujer. Lo resuelve ui.js al pintar: en los textos se queda con sus corchetes. */
+  const como = (t, g = S?.g) => String(t).replace(/\[([^[\]|]*)\|([^[\]|]*)\]/g, (_, el, ella) => g === 'f' ? ella : el);
   const EL = { la: 'el', una: 'un', toda: 'todo', media: 'medio', misma: 'mismo', otra: 'otro', esta: 'este', plena: 'pleno' };
-  const aqui = t => String(t).replace(/\{([^{}]*)\b(calle|banqueta|cuadra|esquina|combi)\}/g, (_, antes, que) => {
+  const aqui = t => como(t).replace(/\{([^{}]*)\b(calle|banqueta|cuadra|esquina|combi)\}/g, (_, antes, que) => {
     const n = DONDE[S && tienda().id]?.[COSAS.indexOf(que)]; if (!n) return antes + que; if (n.endsWith('*')) return antes + n.slice(0, -1);
     return antes.replace(/[a-záéíóúñ]+/g, x => EL[x] || x).replace(/\bde el\b/g, 'del').replace(/\ba el\b/g, 'al') + n;
   });
@@ -348,6 +350,11 @@ globalThis.MOTOR = (() => {
     return { modo, lim, precio, espejo, inicial: precio, pac, pac0: pac, ronda: 0, ultima: false, estado: 'abierto', tuya: null, cubre: azar() };
   }
 
+  /** Lo que sacaste de tu familia: cada día, el primero que te vende algo (o el primero que te compra, si eres el nieto) te da mejor precio. otro: lo que le pedía a cualquiera. */
+  function familia(n) {
+    const q = D.NIETOS[S.g]; if (!q || q.modo !== n.modo || S.hoy.familia) return n; S.hoy.familia = true;
+    n.otro = n.precio; n.precio = n.inicial = redondear(n.precio * q.por); n.lim = q.modo === 'venta' ? Math.max(n.lim * q.por, n.precio) : Math.min(n.lim * q.por, n.precio); return n;
+  }
   /** Tu oferta x contra el límite secreto del cliente. */
   function ofertar(x) {
     const v = S.hoy.visita, n = v.neg, c = cliente(v.cliente), venta = n.modo === 'venta', g = genio(c);
@@ -463,7 +470,8 @@ globalThis.MOTOR = (() => {
     const e = empleado('hipnotista'), v = S.hoy.visita;
     if (!e || e.usos <= 0 || v?.tipo !== 'cliente') return false;
     e.usos--; S.enc.f.hipnosis = true;
-    v.neg = abrirTrato(v.neg.modo, v.item, cliente(v.cliente), true);
+    if (v.neg.otro) S.hoy.familia = false;   // si con este ya te tocaba mejor precio, te sigue tocando
+    v.neg = familia(abrirTrato(v.neg.modo, v.item, cliente(v.cliente), true));
     return true;
   }
   function consultarExperto() {
@@ -540,7 +548,7 @@ globalThis.MOTOR = (() => {
       else { it.estado = 3; it.props = []; c.sabidos = [...c.rasgos]; c.recuerdo = null; }
       examinar(it);
     }
-    h.visita = { tipo: 'cliente', cliente: c.id, item: it, neg: abrirTrato(modo, it, c) };
+    h.visita = { tipo: 'cliente', cliente: c.id, item: it, neg: familia(abrirTrato(modo, it, c)) };
     if (h.prisa && h.idx >= h.prisa) { h.prisa = 0; h.visita.neg.prisa = true; }
     return h.visita;
   }
@@ -691,10 +699,10 @@ globalThis.MOTOR = (() => {
       S.moda.push({ cat: n[2], mult: n[3], hasta: S.dia + n[4] - 1 });
       S.noticia = { t: n[0], b: n[1], cat: n[2], mult: n[3], dias: n[4] };
     } else {
-      const f = S.dia === 1 ? ['Reabre la casa de empeños de Don Anselmo Colmillo', 'La familia promete tener el mismo colmillo. El barrio ya hizo apuestas.', 'abuela', 'feliz'] : sinRepetir(D.RELLENO, 'notas', 10);
+      const f = S.dia === 1 ? ['Reabre la casa de empeños de Don Anselmo Colmillo', 'La familia promete tener el mismo colmillo. El barrio ya hizo apuestas.'] : sinRepetir(D.RELLENO, 'notas', 10);
       S.noticia = { t: f[0], b: f[1] };
     }
-    S.noticia.chica = sinRepetir(D.RELLENO, 'notas', 10);
+    S.noticia.chica = S.dia === 1 && S.g ? ['[El nieto|La nieta] de Don Anselmo ya tiene las llaves', 'Las del candado. Las del baño siguen perdidas.', D.NIETOS[S.g].cara, D.NIETOS[S.g].gesto] : sinRepetir(D.RELLENO, 'notas', 10);   // el primer día, en la foto sales tú
     globalThis.HISTORIA?.amanece(aviso); BA()?.amanece(aviso);
     // contratación: gente nueva cada lunes
     if (diaSemana() === 0 || !S.candidatos.length) { S.candidatos = []; for (let i = 0; i < 4; i++) { const c = candidato(); if (c) S.candidatos.push(c); } }
@@ -1004,7 +1012,7 @@ globalThis.MOTOR = (() => {
   return {
     nueva, cargar, estado, dif, azar, entre, entero, prob, elegir, redondear, limitar, dinero, corto,
     art, de, al, suj, junta, tienda, semana, diaSemana, hab, bono, fama, reputacion, cambiarRep, empleado, libreDe,
-    genObjeto, objetoMagico, falta, mag, malo, maldito, limpiar, costoLimpia, ventaja, media, interes, comision, llego, estoy, enReino, canal, aqui, sabeDe, proximo, localDe, persona, conocidos, leGusta, abrirTrato, nombreObjeto, valorReal, valorAparente, estimar, modaDe, buscar, libres, quitar, espacio, catalogar, ESC,
+    genObjeto, objetoMagico, falta, mag, malo, maldito, limpiar, costoLimpia, ventaja, media, interes, comision, llego, estoy, enReino, canal, aqui, como, sabeDe, proximo, localDe, persona, conocidos, leGusta, abrirTrato, nombreObjeto, valorReal, valorAparente, estimar, modaDe, buscar, libres, quitar, espacio, catalogar, ESC,
     tiposDeAqui, cliente, relacion, cerrar, ofertar, aceptar, rechazar, hipnotizar, consultarExperto,
     correVoz, vozCorrida, vino, anotaVenta, programar, abrir, siguiente, cobrarEmpeno, cerrarDia, factura, pagarSemana, terminarDia, descansar, seguirInfinito,
     costoHab, subirHab, contratar, despedir, trabajo, costoTrabajo, costoViaje, mandarViaje, hacerReplica, reportarFalso, entregarRobado,

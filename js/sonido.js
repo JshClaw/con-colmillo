@@ -102,6 +102,7 @@ globalThis.SONIDO = (() => {
   function callar() { if (!hablando) return; const a = hablando; hablando = null; clearTimeout(a.t); fundir(a, 0, 90, () => a.pause()); equilibra(500); }
   /** Alguien habla con su voz grabada. Regresa false si no hay grabación. luego: espera a que termine quien está hablando. tono: 1 es el suyo. */
   function decir(n, { v = 1.6, tarda = 0, luego = false, tono = 1 } = {}) {
+    if (globalThis.MOTOR?.estado()?.g === 'f' && HAY.has(n + '-f')) n += '-f';   // lo que te dicen distinto si juegas con la nieta («mija», «jefa») trae su propia grabación
     if (!aj.voces || !HAY.has(n)) return false;
     if (luego && hablando) { hablando.sigue = [n, { v, tarda, tono }]; return true; }
     callar(); const a = hablando = suena(`audio/voz/${n}.ogg`); a.volume = vol(v); if (tono !== 1) { a.preservesPitch = false; a.playbackRate = tono; }

@@ -103,7 +103,7 @@ globalThis.BARRIO = (() => {
     fiesta: { letrero: ['Rótulo de barda', 'Letras gordas, sombra rosa y ni una falta de ortografía. Casi.'], techo: ['Papel picado', 'Se mueve solo, y no siempre hay aire.'], mostrador: ['Piñata de siete picos', 'Nadie le ha pegado. Todos lo han pensado.'], luz: ['Focos de feria', 'De colores, y dos que nunca prenden.'] },
     cantina: { letrero: ['Colmillo de neón', 'Zumba en do menor y se ve desde el metro.'], techo: ['Jarritos colgados', 'Si se caen todos, es temblor. Si se cae uno, es el gato.'], mostrador: ['Rockolita', 'Trae una sola canción, y es la que duele.'], luz: ['Luz de rockola', 'Turquesa de este lado, rosa del otro. Nadie se ve feo.'] },
     hacienda: { letrero: ['Talavera con tu apellido', 'Doce azulejos y once años de garantía.'], techo: ['Estrellas de hojalata', 'Pesan más que la conciencia y brillan mejor.'], mostrador: ['Árbol de la vida', 'Adán, Eva y un señor que nada más pasaba.'], luz: ['Tarde de patio', 'Son las cinco todo el día.'] },
-    noche: { letrero: ['Obsidiana con hilo de oro', 'Si te ves muy guapo en ella, no eres tú.'], techo: ['Alebrijes de vigilia', 'De día son de papel. De noche, pregúntale al velador.'], mostrador: ['Altarcito de copal', 'El humo siempre se va hacia el que miente.'], luz: ['Luz de veladora', 'Tiembla cuando alguien está a punto de decir que sí.'] },
+    noche: { letrero: ['Obsidiana con hilo de oro', 'Si te ves muy guap[o|a] en ella, no eres tú.'], techo: ['Alebrijes de vigilia', 'De día son de papel. De noche, pregúntale al velador.'], mostrador: ['Altarcito de copal', 'El humo siempre se va hacia el que miente.'], luz: ['Luz de veladora', 'Tiembla cuando alguien está a punto de decir que sí.'] },
     todos: { letrero: ['La tabla vieja', '«Aquí pusimos todos.» Con siete firmas, y una es una pata.'] },
   };
   const idx = e => Object.keys(ESTILOS).indexOf(e);
@@ -205,8 +205,8 @@ globalThis.BARRIO = (() => {
   const JUGADAS = {
     botarga: { t: '¿Ya viste mi botarga? Es un colmillo de dos metros que baila cumbia. Los niños lo adoran. Los tuyos también.', n: 'Una botarga que baila',
       ops: [['Sacar a bailar al Guajolotrón', 0.12, 1, 1, 0, 1, 'Dos sonidos, {una calle}. El colmillo gigante se acerca bailando a tu lado y ya no se quiere regresar.'],
-        ['Mojar {la banqueta}', 0, 0, 2, -2, 0.7, 'La botarga da tres vueltas que no estaban en la coreografía. Renata te mira desde enfrente, apuntando algo.', 'El que se resbala eres tú, enfrente de todos. La botarga te ayuda a pararte.'],
-        ['Llevarle agua a la botarga', 0, 0, 1, 1, 1, 'Adentro está el Milagros, sudando como tamal. «Usted sí es persona, jefe.» Esa tarde baila mirando hacia tu puerta.']] },
+        ['Mojar {la banqueta}', 0, 0, 2, -2, 0.7, 'La botarga da tres vueltas que no estaban en la coreografía. Renata te mira desde enfrente, apuntando algo.', '[El|La] que se resbala eres tú, enfrente de todos. La botarga te ayuda a pararte.'],
+        ['Llevarle agua a la botarga', 0, 0, 1, 1, 1, 'Adentro está el Milagros, sudando como tamal. «Usted sí es persona, jef[e|a].» Esa tarde baila mirando hacia tu puerta.']] },
     dosxuno: { t: 'Esta semana, todo al dos por uno. ¿Que cómo le hago? Muy fácil: primero le subo al doble.', n: 'Todo al dos por uno',
       ops: [['Hacer lo mismo, pero de verdad', 0.3, 2, 1, 0, 1, 'Te duele cada venta, pero la cola da vuelta en {la esquina}.'],
         ['Mandar al Güero a comprarle todo', 0.15, 0, 2, -1, 0.65, 'Le vacía el aparador y te lo revende a ti, el muy vivo. Pero ella se quedó sin mercancía hasta el jueves.', 'El Güero compró todo… y abrió su propio puesto en {la esquina}.'],
@@ -214,7 +214,7 @@ globalThis.BARRIO = (() => {
     rumor: { t: 'Yo no digo que vendas pirata. Yo nada más digo que lo dicen. Bueno, que lo digo.', n: 'Un rumor sobre ti',
       ops: [['Examen público, con Miss Regla de juez', 0.08, 1, 1, 0, 0.8, 'Diez piezas, diez aciertos, diez con estrellita. El rumor se muere de pena.', 'Reprobaste una. Miss Regla te deja a la mitad {de la banqueta}, copiando cien veces «no volveré a adivinar».'],
         ['Contestar con otro rumor', 0, 0, 2, -2, 1, 'Dices que en su tienda espantan. A las dos horas hay gente con cámara. A ella no le hace gracia.'],
-        ['Preguntarle de frente por qué', 0, 0, 1, 2, 1, '«Porque eres bueno, menso», contesta, y cierra la puerta. La abre otra vez. «No le digas a nadie.»']] },
+        ['Preguntarle de frente por qué', 0, 0, 1, 2, 1, '«Porque eres buen[o|a], mens[o|a]», contesta, y cierra la puerta. La abre otra vez. «No le digas a nadie.»']] },
     tarjeta: { t: 'Tarjeta de cliente frecuente: diez empeños y el onceavo te lo perdono. Ya la pidieron hasta tus parientes.', n: 'Tarjeta de cliente frecuente',
       ops: [['Tarjeta tuya, con sello de colmillo', 0.1, 1, 1, 0, 1, 'El Licenciado pone el sello con la pata. Hay gente que nada más viene por la pata.'],
         ['Falsificar la de ella', 0.03, 0, 2, -2, 0.6, 'De pronto todo el barrio va en el empeño once. Renata tarda dos días en hacer la cuenta.', 'Las tuyas quedaron mejor impresas. Se dio cuenta por eso.'],
@@ -224,13 +224,13 @@ globalThis.BARRIO = (() => {
         ['Que el Tubas ensaye debajo a las seis', 0.1, 0, 2, -1, 1, 'Pum, pum, pum. A la tercera mañana, el anuncio se apaga a las diez como la gente decente.'],
         ['Hablarle a la compañía de luz', 0, 0, 2, -2, 0.55, 'Llegan, miden, se asustan y le cortan. Cuarenta casas recuperan la noche.', 'Llegan, miden y te la cortan a ti. A ella, no.']] },
     rey: { t: 'El Rey Billete graba hoy en mi local. Va a salir mi letrero, mi mostrador y mi mejor perfil, que son los dos.', n: 'El Rey Billete graba enfrente',
-      ops: [['Colarte de extra', 0, 1, 0, 0, 0.6, 'Sales al fondo, desenfocado y masticando. Es la parte que todos repiten.', 'El director te pone de árbol. En la edición quitaron el árbol.'],
+      ops: [['Colarte de extra', 0, 1, 0, 0, 0.6, 'Sales al fondo, desenfocad[o|a] y masticando. Es la parte que todos repiten.', 'El director te pone de árbol. En la edición quitaron el árbol.'],
         ['Que Juan Plata le dé serenata a esa hora', 0.12, 1, 2, -1, 1, 'Entra el mariachi a media toma. El Rey llora, canta con él y se va a grabar a {tu banqueta}.'],
         ['Prestarles sillas y sombra', 0.04, 0, 0, 2, 1, 'Renata te guarda una torta del catering. «Es que sobró», dice. Traía tu nombre.']] },
     caro: { t: 'Pago diez por ciento más por todo lo que te iban a vender a ti. ¿Te duele? Que te sobe tu gato.', n: 'Paga más por la mercancía',
       ops: [['Igualarle el precio', 0.25, 1, 1, 0, 1, 'La gente cruza {la calle} tres veces para ver quién sube más. Pierdes dinero, pero no clientela.'],
         ['Mandarle toda tu chatarra', 0, 0, 2, -1, 0.7, 'Le vendes lo que ni el Fierros quiso. Para el jueves su bodega parece la tuya cuando empezaste.', 'Te revisa pieza por pieza y te compra solo las buenas. Barato.'],
-        ['Invitarle un café y hacer cuentas juntos', 0.02, 0, 1, 2, 1, 'Le enseñas en una servilleta que pierde en cada compra. Guarda la servilleta. No da las gracias; dice «ajá».']] },
+        ['Invitarle un café y hacer cuentas junt[o|a]s', 0.02, 0, 1, 2, 1, 'Le enseñas en una servilleta que pierde en cada compra. Guarda la servilleta. No da las gracias; dice «ajá».']] },
     cafe: { t: 'Regalo café. De máquina, con espuma y tu nombre mal escrito. ¿Qué ofreces tú, un gato?', n: 'Café gratis',
       ops: [['Que Doña Chelo saque su olla', 0.05, 2, 2, 0, 1, '«¿Café de máquina?» Doña Chelo lo dice como quien nombra una enfermedad. A las cinco de la tarde, la máquina de enfrente ya está en descuento.'],
         ['Ofrecer gato', 0, 1, 0, 1, 1, 'Pones un letrero: «Aquí hay gato». El Licenciado recibe en el mostrador, en horario de oficina. Funciona.'],
@@ -342,7 +342,7 @@ globalThis.BARRIO = (() => {
     ['c', 'milagro', 'El corazón', 'Se empeña fácil y se recupera tarde.'], ['c', 'huevo', 'El huevo', 'Para la limpia o para el desayuno.'], ['c', 'campana', 'La campana', 'Salvó a más de un boxeador.'],
     ['c', 'silla', 'La silla', 'Te paraste y ya perdiste.'], ['c', 'molcajete', 'El molcajete', 'Pica, muele y no perdona.'], ['c', 'rebozo', 'El rebozo', 'Carga niño, leña y penas.'],
     ['c', 'sombrero', 'El sombrero', 'Da sombra a dos y a un caballo.'], ['c', 'muneca', 'La muñeca', 'No la dejes viendo a la cama.'], ['c', 'botas', 'Las botas', 'Izquierda, derecha, y ya bailaste.'],
-    ['c', 'craneo', 'La calavera', 'Así de guapo vas a quedar.'], ['c', 'tequila', 'El tequila', 'Uno y nos vamos. Mentira.'], ['c', 'baul', 'El baúl', 'Cobijas arriba, secretos abajo.'],
+    ['c', 'craneo', 'La calavera', 'Así de guap[o|a] vas a quedar.'], ['c', 'tequila', 'El tequila', 'Uno y nos vamos. Mentira.'], ['c', 'baul', 'El baúl', 'Cobijas arriba, secretos abajo.'],
     ['c', 'guajolote', 'El guajolote', 'En el extranjero le dicen pavo.'], ['c', 'tambor', 'El tambor', 'Si retumba, ya empezó.'], ['c', 'herradura', 'La herradura', 'Hay un caballo descalzo.'],
   ];
   const LINEAS = (() => { const l = []; for (let i = 0; i < 4; i++) { l.push([0, 1, 2, 3].map(k => i * 4 + k)); l.push([0, 1, 2, 3].map(k => k * 4 + i)); } l.push([0, 5, 10, 15], [3, 6, 9, 12], [0, 3, 12, 15], [5, 6, 9, 10]); return l; })();
