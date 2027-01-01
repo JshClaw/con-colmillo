@@ -242,12 +242,12 @@ globalThis.DATOS = (() => {
      ronda: cuánta paciencia le cuesta cada vuelta · pronto: qué tan fácil dice que sí cuando ya le conviene
      afloja: cuánto se le cae el límite cada vez que te plantas · nube: qué tan seguido acepta, de distraído, algo que no le convenía */
   const RASGOS = {
-    codicioso:     { n: 'Codo',            d: 'Casi no se mueve de su precio.',            tip: 'Usa tu labia o déjalo ir.',            m: { abre: 0.95, cede: 0.42, solo: 0.05, pasito: 0.14, pronto: -0.15 } },
-    desesperado:   { n: 'Urgido',          d: 'Le urge cerrar hoy mismo.',                 tip: 'Aprieta: va a ceder.',                 m: { abre: 0.85, cede: 1.1, solo: 0.9, pasito: 0.1, piel: 0.45, ronda: 0.9, pronto: 0.1, afloja: 0.035 } },
-    competente:    { n: 'Colmilludo',      d: 'Sabe cuánto valen las cosas.',              tip: 'Negocia cerca del precio justo.',      m: { abre: 0.68, cede: 1, solo: 0.05, pasito: 0.12, piel: 1.6, pronto: 0.15 } },
+    codicioso:     { n: 'Codo',            nf: 'Coda',       d: 'Casi no se mueve de su precio.',            tip: 'Usa tu labia o déjalo ir.',            m: { abre: 0.95, cede: 0.42, solo: 0.05, pasito: 0.14, pronto: -0.15 } },
+    desesperado:   { n: 'Urgido',          nf: 'Urgida',     d: 'Le urge cerrar hoy mismo.',                 tip: 'Aprieta: va a ceder.',                 m: { abre: 0.85, cede: 1.1, solo: 0.9, pasito: 0.1, piel: 0.45, ronda: 0.9, pronto: 0.1, afloja: 0.035 } },
+    competente:    { n: 'Colmilludo',      nf: 'Colmilluda', d: 'Sabe cuánto valen las cosas.',              tip: 'Negocia cerca del precio justo.',      m: { abre: 0.68, cede: 1, solo: 0.05, pasito: 0.12, piel: 1.6, pronto: 0.15 } },
     despistado:    { n: 'En la luna',      d: 'Lanza precios al ahí se va.',               tip: 'Aquí salen los mejores tratos.',       m: { abre: 1, cede: 1.05, solo: 0.6, pasito: 0.08, piel: 0.65, nube: 0.2 } },
     impaciente:    { n: 'Trae prisa',      d: 'Dejó el coche en doble fila.',              tip: 'Empieza cerca y no alargues.',         m: { abre: 0.9, cede: 1.35, solo: 0.3, pasito: 0.16, piel: 1.3, ronda: 2, pronto: 0.35 } },
-    platicador:    { n: 'Chismoso',        d: 'Vino a platicar; el trato es pretexto.',    tip: 'Ve poco a poco.',                      m: { abre: 1.15, cede: 0.72, solo: 0.2, pasito: 0.035, piel: 0.8, ronda: 0.42, pronto: -0.1 } },
+    platicador:    { n: 'Chismoso',        nf: 'Chismosa',   d: 'Vino a platicar; el trato es pretexto.',    tip: 'Ve poco a poco.',                      m: { abre: 1.15, cede: 0.72, solo: 0.2, pasito: 0.035, piel: 0.8, ronda: 0.42, pronto: -0.1 } },
     coleccionista: { n: 'Coleccionista',   d: 'Sobrevalora todo lo que le gusta.',         tip: 'Véndele; no le compres.',              m: { abre: 1, cede: 0.95, solo: 0.2, pasito: 0.12, piel: 1.1 } },
   };
 

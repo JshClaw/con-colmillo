@@ -201,10 +201,12 @@ globalThis.MOTOR = (() => {
     const ya = Array.isArray(S.hist[llave]) ? S.hist[llave] : (S.hist[llave] = []), puede = lista.filter(vale), op = puede.filter(x => !ya.includes(lista.indexOf(x))), x = elegir(op.length ? op : puede);
     ya.push(lista.indexOf(x)); while (ya.length > lista.length - libres) ya.shift(); return x;
   }
+  /** De quien trae título se habla con artículo: la Srta. Marifer, el Licenciado Timbres. */
+  const art = t => /^(Srta\.|Dra\.|Sargenta) /.test(t) ? 'la ' + t : /^(Licenciado|Comandante|Maestro|Cabo) /.test(t) ? 'el ' + t : t;
   /** «de» y «a» con su contracción: del Grasitas, al Volador, de Doña Chelo. */
-  const de = t => /^el /i.test(t) ? 'del ' + t.slice(3) : 'de ' + t, al = t => /^el /i.test(t) ? 'al ' + t.slice(3) : 'a ' + t;
+  const de = t => { t = art(t); return /^el /i.test(t) ? 'del ' + t.slice(3) : 'de ' + t; }, al = t => { t = art(t); return /^el /i.test(t) ? 'al ' + t.slice(3) : 'a ' + t; };
   /** El nombre antes de un verbo: «Don Momio, de Guanajuato, volvió…». Si trae coma, se cierra. */
-  const suj = t => t.includes(',') ? t + ',' : t;
+  const suj = t => art(t) + (t.includes(',') ? ',' : '');
   /** Une una lista: «retro y joyas», pero «arte e historia». */
   const junta = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + (/^h?[ií](?![aeo])/i.test(a[a.length - 1]) ? ' e ' : ' y ') + a[a.length - 1];
   function nombreObjeto(it) {
@@ -273,7 +275,8 @@ globalThis.MOTOR = (() => {
     let c;
     // los primeros días llegan antes los que ya tienen voz grabada, para que se oiga pronto
     const conVoz = S.dia <= 3 ? nuevas.filter(id => globalThis.VOCES?.hay.includes(id + '-s')) : [];
-    if (nuevo) c = persona(elegir(conVoz.length && prob(S.dia === 1 ? 1 : 0.4) ? conVoz : nuevas));
+    if (S.dia >= 2 && S.hoy.idx === 2 && nuevas.includes('marifer')) c = persona('marifer');   // llega temprano a toda partida, también a las que ya iban empezadas
+    else if (nuevo) c = persona(elegir(conVoz.length && prob(S.dia === 1 ? 1 : 0.4) ? conVoz : nuevas));
     else { const l = vuelven.length ? vuelven : conocidos().filter(x => x.hoy !== S.dia && cabe(x.cara) && (reino || GE.CLIENTELA.includes(x.cara))); c = l.length ? pesado(l, x => Math.min(16, dias(x)) ** 1.5 * (x.rel + 4) * (reino ? GE.CLIENTELA.includes(x.cara) ? 1 : 2 : GE.P[x.cara].z.includes(z) ? 1 : 0.35)) : persona(elegir(GE.CLIENTELA.filter(cabe).length ? GE.CLIENTELA.filter(cabe) : reino ? GE.pasan(z).filter(x => !ocupado(x)) : GE.CLIENTELA.filter(x => !ocupado(x)))); }
     c.visitas++; c.hoy = S.dia; c.variante = (c.visitas - 1) % GE.P[c.cara].ropa;
     const p = hab('percepcion');
@@ -531,8 +534,8 @@ globalThis.MOTOR = (() => {
       }
     } else {
       const pR = 0.05 + (S.rep < -20 ? 0.12 : 0);
-      const primero = S.dia === 1 && h.idx === 1;
-      it = genObjeto(primero ? { tipo: 'camara', rareza: 1, seguro: true } : { ...(BA()?.busca() || racha()), robado: prob(pR), kFalso: mos().pirata, raro: canal()?.raro });
+      const primero = S.dia === 1 && h.idx === 1, derecha = GE.DERECHA.includes(c.cara);
+      it = genObjeto(primero ? { tipo: 'camara', rareza: 1, seguro: true } : { ...(BA()?.busca() || racha()), robado: prob(pR) && !derecha, kFalso: derecha ? 0 : mos().pirata, raro: canal()?.raro });
       if (!primero) { anotaRacha(it.rareza); if (modo === 'compra' && it.rareza >= 2 && !it.robado && !tiene(c, 'competente') && prob(R.pHallazgo[it.rareza] * (BA()?.bonos().hallazgo || 1))) it.hallazgo = true; }
       else { it.estado = 3; it.props = []; c.sabidos = [...c.rasgos]; c.recuerdo = null; }
       examinar(it);
@@ -1000,7 +1003,7 @@ globalThis.MOTOR = (() => {
 
   return {
     nueva, cargar, estado, dif, azar, entre, entero, prob, elegir, redondear, limitar, dinero, corto,
-    de, al, suj, junta, tienda, semana, diaSemana, hab, bono, fama, reputacion, cambiarRep, empleado, libreDe,
+    art, de, al, suj, junta, tienda, semana, diaSemana, hab, bono, fama, reputacion, cambiarRep, empleado, libreDe,
     genObjeto, objetoMagico, falta, mag, malo, maldito, limpiar, costoLimpia, ventaja, media, interes, comision, llego, estoy, enReino, canal, aqui, sabeDe, proximo, localDe, persona, conocidos, leGusta, abrirTrato, nombreObjeto, valorReal, valorAparente, estimar, modaDe, buscar, libres, quitar, espacio, catalogar, ESC,
     tiposDeAqui, cliente, relacion, cerrar, ofertar, aceptar, rechazar, hipnotizar, consultarExperto,
     correVoz, vozCorrida, vino, anotaVenta, programar, abrir, siguiente, cobrarEmpeno, cerrarDia, factura, pagarSemana, terminarDia, descansar, seguirInfinito,

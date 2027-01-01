@@ -10,6 +10,7 @@
   const S = () => M.estado();
   const q = s => $e.querySelector(s);
   const minus = t => t[0].toLowerCase() + t.slice(1);
+  const ella = cara => GE.P[cara]?.g === 'f', mania = (r, cara) => ella(cara) && D.RASGOS[r].nf || D.RASGOS[r].n;
 
   const U = { modo: 'titulo', tab: 'almacen', sel: null, oferta: 0, saludo: '', frase: '', gesto: '', animo: 'normal', ido: false, res: null, ranura: 1, lote: [], dijo: '', menu: false, vitrina: false, loc: null, est: null, lam: null, pag: null, ganado: null, cine: '', habla: false, seguro: '', fin: '', dicho: null, poner: null, vol: null, epi: false };
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -178,7 +179,7 @@
   const CARITA = { todo: ['Va con todo', 'si', 'feliz'], duda: ['Ya lo duda', 'casi', 'piensa'], nada: ['Cara de palo', 'no', 'normal'], tope: ['Se rajó', 'ya', 'enojo'], susto: ['¡Se espantó!', 'ya', 'enojo'], harto: ['Se hartó', 'ya', 'enojo'], pirata: ['¡Es pirata!', 'ya', 'enojo'], nolate: ['No le late', 'ya', 'normal'] };
   function postor(u, r, fin) {
     const venta = u.tipo === 'venta', gana = u.lider === r.nombre, k = M.seLeNota(r), x = !U.enSubasta && !u.n && !fin && M.seVe(r);
-    const [t, c, g] = fin && gana ? ['¡Se la llevó!', 'si', 'feliz'] : fin && !r.fuera ? ['Ni modo', 'ya', 'enojo'] : !U.enSubasta && !u.n && !fin ? [x === 'coleccionista' ? 'Colecciona' : x ? D.RASGOS[x].n : '¿?', 'no', 'normal'] : venta && k === 'todo' ? ['¡La quiere!', 'si', 'feliz'] : venta && !fin && k === 'tope' ? ['Mirando', 'no', 'normal'] : CARITA[k];
+    const [t, c, g] = fin && gana ? ['¡Se la llevó!', 'si', 'feliz'] : fin && !r.fuera ? ['Ni modo', 'ya', 'enojo'] : !U.enSubasta && !u.n && !fin ? [x === 'coleccionista' ? 'Colecciona' : x ? mania(x, r.cara) : '¿?', 'no', 'normal'] : venta && k === 'todo' ? ['¡La quiere!', 'si', 'feliz'] : venta && !fin && k === 'tope' ? ['Mirando', 'no', 'normal'] : CARITA[k];
     return `<div class="${gana ? 'on' : ''} s-${c}">${P.cabeza(r.cara, 0, g)}<span>${r.nombre}</span><u>${t}</u></div>`;
   }
   /** Una subasta corriendo: a la izquierda lo que se vende; a la derecha quién la quiere, en cuánto va y qué puedes hacer. */
@@ -279,7 +280,7 @@
       if (!l.length) return telon('No tienes qué subastar', `Hoy se vende en subasta, pero ${no.length ? `lo que tienes está ${[no.some(i => i.empeno) && 'empeñado', no.some(i => i.trabajo) && 'en el taller'].filter(Boolean).join(' o ')}` : 'tu bodega está vacía'}. Guarda algo para el próximo sábado.`);
       const pieza = i => { const k = U.lote.indexOf(i.id), f = u.caras.filter(c => M.seLoPone(c, i)); return celda(i, 'lote', k >= 0).replace('</button>', `${f.length ? `<i class="fans">${f.map(c => P.cabeza(c)).join('')}</i>` : ''}${k >= 0 ? `<b class="turno">${k + 1}</b>` : ''}</button>`); };
       return `<h2>Subasta de venta <small>${com ? `La casa cobra ${com} %` : 'Es en tu local: no pagas comisión'}</small></h2>
-      <div class="vinieron">${u.caras.map(c => { const x = M.seVe({ cara: c, cubre: u.cubre[c] }); return `<div>${P.cabeza(c)}<p><b>${GE.P[c].n}</b>${x ? D.RASGOS[x].n : 'No se le nota nada'}</p></div>`; }).join('')}</div>
+      <div class="vinieron">${u.caras.map(c => { const x = M.seVe({ cara: c, cubre: u.cubre[c] }); return `<div>${P.cabeza(c)}<p><b>${GE.P[c].n}</b>${x ? mania(x, c) : 'No se le nota nada'}</p></div>`; }).join('')}</div>
       <div class="rejilla ancha rollo">${l.map(pieza).join('')}${no.map(i => celda(i, 'nada').replace('class="celda', 'disabled class="celda ocupada')).join('')}</div>
       <div class="fila">${l.some(i => u.caras.some(c => M.seLoPone(c, i))) ? '<p>La carita te dice a quién le gusta esa pieza.</p>' : ''}${boton('venderLote', U.lote.length ? `Subastar ${U.lote.length} ${U.lote.length === 1 ? 'pieza' : 'piezas'}` : 'Elige hasta tres piezas', { cls: 'pri', off: !U.lote.length })}</div>`;
     },
@@ -365,9 +366,9 @@
       const c = M.cliente(v.cliente) || { nombre: 'Cliente', cara: 'turista', variante: 0, rasgos: [], sabidos: [], rel: 0, visitas: 1 }, it = v.item, n = v.neg;
       quien = c.nombre; cara = c.cara; variante = c.variante;
       const ocultos = c.rasgos.filter(r => !c.sabidos.includes(r)).length, gustos = c.visitas > 1 && c.sabidos.length + (ocultos ? 1 : 0) < 2 && GE.P[cara]?.gustos?.map(g => D.CATS[g]?.toLowerCase()).filter(Boolean);
-      izq = `<div class="cliente"><h2>${esc(c.nombre)}</h2><p>${c.visitas <= 1 ? 'Primera visita' : `Visita ${c.visitas}`}<span class="rel r${c.rel > 0 ? 'b' : c.rel < 0 ? 'm' : 'n'}">${['Te trae entre ojos', 'Te guarda rencor', 'Te mira feo', '', 'Le caes bien', 'Te estima', 'Ya es compadre'][c.rel + 3]}</span></p>
+      izq = `<div class="cliente"><h2>${esc(c.nombre)}</h2><p>${c.visitas <= 1 ? 'Primera visita' : `Visita ${c.visitas}`}<span class="rel r${c.rel > 0 ? 'b' : c.rel < 0 ? 'm' : 'n'}">${['Te trae entre ojos', 'Te guarda rencor', 'Te mira feo', '', 'Le caes bien', 'Te estima', ella(cara) ? 'Ya es comadre' : 'Ya es compadre'][c.rel + 3]}</span></p>
         ${n?.prisa && n.estado === 'abierto' ? '<div class="rasgo prisa"><b>Hora pico</b><span>Va de pasada: si tu primera oferta es justa, la acepta.</span></div>' : ''}${gustos?.length ? `<p class="materia">Le gusta: ${M.junta(gustos)}</p>` : ''}
-        ${c.sabidos.map(r => `<div class="rasgo"><b>${D.RASGOS[r].n}</b><span><em>${D.RASGOS[r].d}</em> ${D.RASGOS[r].tip}</span></div>`).join('')}${ocultos ? `<div class="rasgo oculto"><b>¿?</b><span>${c.sabidos.length ? 'Esconde algo más.' : 'No logras leer a este cliente.'} Súbele a tu malicia.</span></div>` : ''}</div>`;
+        ${c.sabidos.map(r => `<div class="rasgo"><b>${mania(r, cara)}</b><span><em>${D.RASGOS[r].d}</em> ${D.RASGOS[r].tip}</span></div>`).join('')}${ocultos ? `<div class="rasgo oculto"><b>¿?</b><span>${c.sabidos.length ? 'Esconde algo más.' : `No logras leer a ${ella(cara) ? 'esta clienta' : 'este cliente'}.`} Súbele a tu malicia.</span></div>` : ''}</div>`;
       der = fichaObjeto(it, v.tipo === 'cliente' && n.modo === 'venta', v.tipo === 'cliente' && n.modo === 'compra');
       obj = (U.ido || n?.estado === 'roto' ? '' : loQueTrae(v.tipo === 'rescate' ? 'empeno' : n.modo)) + enMostrador(it, v.tipo === 'cliente' && n.modo === 'venta' && n.estado !== 'trato');
       if (v.tipo === 'rescate') abajo = U.res ? `<div class="resultado empeno"><p>${U.res}</p>${boton('sigue', 'Siguiente cliente', { cls: 'pri' })}</div>` : `<div class="resultado empeno"><p>Viene a recuperar su empeño. Le prestaste ${$(it.empeno.monto)}.</p>${boton('cobrar', `Cobrar ${$(it.empeno.pago)} y devolverlo`, { cls: 'pri' })}</div>`;

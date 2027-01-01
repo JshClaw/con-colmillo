@@ -37,7 +37,7 @@ globalThis.CEL = (() => {
   const quieto = r => { for (let x = r; x && x !== $esc; x = x.parentElement) if (x.getAnimations?.().some(a => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity)) return false; return true; };   // un papel que va cayendo todavía no está en su lugar: se mide al llegar
   const alto = (r, k) => {   // hasta dónde llega lo que vale la pena ver: ni las casillas vacías ni la hoja, que mide siempre lo que su dibujo
     const u = [...r.querySelectorAll(r.querySelector('.casillero') ? '.celda:not(.vacia)' : ':scope > .libre b')].at(-1); if (u && r.id !== 'hoja') return (u.getBoundingClientRect().bottom - r.getBoundingClientRect().top) / k + r.scrollTop;
-    return r.id === 'hoja' ? Math.max(0, ...[...r.children].map(h => (h.offsetTop || 0) + (h.offsetHeight || 0))) : r.scrollHeight - (r.matches('.izq') ? 14 : 0);   // a la tarjeta del cliente no se le cuenta la orilla: ahí ya no hay nada que leer
+    return r.id === 'hoja' ? Math.max(0, ...[...r.children].map(h => (h.offsetTop || 0) + (h.offsetHeight || 0))) : r.scrollHeight - (r.matches('.izq') ? 14 : r.matches('.der') && r.lastElementChild?.matches('.ficha') ? 11 : 0);   // a la tarjeta del cliente y a la del objeto no se les cuenta la orilla: ahí ya no hay nada que leer
   };
   function asoma($e = $esc) {
     pedido = 0; $esc = $e; if (!$e) return; if (caja.parentNode !== $e) $e.append(caja);

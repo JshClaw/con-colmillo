@@ -87,6 +87,7 @@ globalThis.GENTE = (() => {
     buzo:         ['El Buzo de Zihua', 'm', 'costeno', '234', 'despistado,platicador', 'rarezas,joyas', 'Glup. Perdón, traigo agua en el casco.', '¡Eso salió de lo hondo!', 'Con esa oferta me hundo.'],
     mimo:         ['Silvano, mimo de Coyoacán', 'm', '', '23', 'impaciente', 'arte', '', '', ''],
     santa:        ['El Santa de la Alameda', 'm', 'grandote', '03', 'platicador,desesperado', 'rarezas,arte', '¡Jo, jo, jo! Fuera de temporada también se come.', '¡A la lista de los buenos!', 'Carbón. Le va a tocar carbón.'],
+    marifer:      ['Srta. Marifer', 'f', 'chava', '0123', 'competente,coleccionista', 'arte,rarezas', 'Traje dos matchas. No, el otro también es mío.', '¡Hecho! Salud… y salud.', '¡Ay, no! ¡Ya se me corrió el delineado!'],
     /* ---------- dioses, espantos y difuntos ---------- */
     tlaloc:          ['Tláloc', 'm', '', '4', 'competente', 'historia', 'Perdón por la lluvia. Es que vivo aquí.', 'Trato hecho. Te mando un aguacero de regalo.', '¡Se me está nublando!'],
     quetzalcoatl:    ['Quetzalcóatl', 'm', '', '5', 'competente', 'historia', 'Dije que volvía. Ya ves que sí cumplo.', 'Trato hecho. Luego vuelvo.', '¡Me voy! Y esta vez no digo cuándo regreso.'],
@@ -200,6 +201,7 @@ globalThis.GENTE = (() => {
     colibri: ['Rápido, que el corazón me late mil veces por minuto.', 'No me haga dar otra vuelta a la flor.', 'Ya huele a miel, ya huele a miel.', '¡No! ¡Se me erizó hasta la última pluma!'],
     colibria: ['Lo pienso al sol, porque sombra no hay.', 'Le falta calor a esa cifra. Está tibia.', 'Ya casi hierve el trato.', '¡Ah, no! ¡Eso sí fue una quemada!'],
     santa: ['Déjeme reviso la lista dos veces.', 'Ándele, que los renos están en doble fila.', 'Jo, jo… ya casi es Navidad.', '¡Jo, jo, jo… no!'],
+    marifer: ['Deja le doy un traguito y lo pienso.', '¿Ya viste mi ceja? Se levantó solita.', 'Me vas convenciendo, sorbito a sorbito.', '¡Oye! ¡Que casi se me cae el matcha!'],
   };
   // quién sirve para qué chamba, si anda buscando
   const CHAMBA = {
@@ -216,6 +218,7 @@ globalThis.GENTE = (() => {
     cazador: ['volador', 'corredora', 'adelita', 'buzo'],
   };
   const FAMA = { chupacabras: 2, momia: 1, mimo: 2 };              // no se aparecen con cualquiera
+  const DERECHA = ['marifer'];                                     // lo que trae siempre es suyo y es original
   const PUJAN = ['coleccionista', 'ricachon', 'cripto', 'estrella', 'fifi', 'candidato', 'chef', 'luchadora', 'pachuco', 'catrina', 'norteno', 'metalero', 'relojero', 'ropavejero', 'sonidero', 'abuelo', 'luchador', 'influencer', 'marchanta', 'doctora'];
   const ROPA = { punk: 2, turista: 2, mariachi: 2, danzante: 2, fifi: 2, bruja: 2 };   // quienes tienen otra muda de ropa
   const P = {};
@@ -225,9 +228,9 @@ globalThis.GENTE = (() => {
       Quien además tiene el reino en su zona puede traer allá sus visitas; los demás solo van de clientes. */
   const MOTIVOS = {
     4: { campesino: 'Me vine en la canoa de mi papá. Ella sola se supo el camino.', jarocho: 'Venía siguiendo a un pez muy raro y aquí salí.', buzo: 'Me eché un clavado en Zihua y salí acá.', marchanta: 'Aquí las flores se riegan solas.', bruja: 'Por la laguna de Catemaco se llega en diez minutos.', danzante: 'Vengo a bailar para que llueva. Se ve que sí funciona.', apicultora: 'Mis abejas se vinieron para acá, y yo detrás de ellas.', mezcalera: 'Vengo por agua para los magueyes.', viejito: 'Vine remando desde Pátzcuaro. Salí ayer. Bueno, antier.', turista: 'Yo comprar un tour de tres horas. Ya van dos días.', tecuan: 'En la sierra, los tigres pedimos la lluvia. Grrr… vengo a apartar la mía.',
-      tehuana: 'En el Istmo no llueve. Vengo a hablar con el responsable.', chamaco: 'Vine a pescar un ajolote. Me pescó él a mí.', nervioso: 'Traje paraguas para vender. Soy el único al que se le ocurrió.', vieneviene: 'Aquí acomodo trajineras. ¡Viene, viene…! Ya se hundió.', cura: 'Vine a bendecir el agua. Ya venía bendita.', coleccionista: 'Dicen que aquí hay jade que nadie ha catalogado.', chef: 'Busco una hierba que no salga en ningún menú.', hacker: 'Aquí no llega ninguna señal. Qué descanso.' },
+      tehuana: 'En el Istmo no llueve. Vengo a hablar con el responsable.', chamaco: 'Vine a pescar un ajolote. Me pescó él a mí.', nervioso: 'Traje paraguas para vender. Soy el único al que se le ocurrió.', vieneviene: 'Aquí acomodo trajineras. ¡Viene, viene…! Ya se hundió.', cura: 'Vine a bendecir el agua. Ya venía bendita.', coleccionista: 'Dicen que aquí hay jade que nadie ha catalogado.', chef: 'Busco una hierba que no salga en ningún menú.', hacker: 'Aquí no llega ninguna señal. Qué descanso.', marifer: 'Vine por agua de lluvia. Con esta, el matcha sabe a gloria.' },
     5: { volador: 'Me solté del palo más alto y vine a dar hasta acá.', wixarika: 'Vengo a saludar al Sol. Es de la familia.', danzante: 'Me llamo Tonatiuh, como el Sol. Aquí no me cobran la entrada.', adelita: 'Subí a pasarle revista a la tropa.', corredora: 'Agarré la subida y no me di cuenta.', globero: 'Se me pasó la mano con el gas.', influencer: 'Me dijeron que era un roof garden. La luz está divina.', fifi: 'Mi asoleadero de siempre está lleno de gente.', repartidor: 'El pedido decía: último piso, y luego otro más.', luchador: 'Vengo a entrenar con guerreros de verdad.', boxeador: 'Me noquearon y desperté aquí. Al rato me bajo.', cripto: 'Yo iba a la Luna, bro. Me pasé.',
-      chinelo: 'Di un brinco de más y ya no bajé.', norteno: '¿Calor, esto? En Sabinas así amanece en enero.', mariachi: 'Me pidieron serenata en el balcón más alto. Es este.', motociclista: 'Buscaba una carretera sin baches. Pura nube, carnal.', afilador: 'Aquí afilo macanas de guerrero. Son de piedra: cobro doble.', ricachon: 'Vine a comprar una nube. Nadie me sabe decir el precio.', relojero: 'Aquí siempre son las doce. Vine a componer el reloj.', estrella: 'Me dijeron que aquí viven las estrellas. Pues ya llegué.' },
+      chinelo: 'Di un brinco de más y ya no bajé.', norteno: '¿Calor, esto? En Sabinas así amanece en enero.', mariachi: 'Me pidieron serenata en el balcón más alto. Es este.', motociclista: 'Buscaba una carretera sin baches. Pura nube, carnal.', afilador: 'Aquí afilo macanas de guerrero. Son de piedra: cobro doble.', ricachon: 'Vine a comprar una nube. Nadie me sabe decir el precio.', relojero: 'Aquí siempre son las doce. Vine a componer el reloj.', estrella: 'Me dijeron que aquí viven las estrellas. Pues ya llegué.', marifer: 'Vine a pintar el amanecer. Aquí dura todo el día.' },
   };
-  return { P, CHAMBA, PUJAN, CLIENTELA, MOTIVOS, pasa, pasan };
+  return { P, CHAMBA, PUJAN, CLIENTELA, DERECHA, MOTIVOS, pasa, pasan };
 })();

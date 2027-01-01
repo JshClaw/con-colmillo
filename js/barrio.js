@@ -3,7 +3,7 @@
 globalThis.BARRIO = (() => {
   const M = globalThis.MOTOR, D = globalThis.DATOS, GE = globalThis.GENTE;
   const S = () => M.estado(), B = () => M.estado().bar, $ = v => M.dinero(v);
-  const minus = t => t[0].toLowerCase() + t.slice(1);
+  const minus = t => t[0].toLowerCase() + t.slice(1), mayus = t => t[0].toUpperCase() + t.slice(1);
   const suma = a => a.reduce((x, y) => x + y, 0);
 
   /** Todo lo que se agregó en la versión 3. */
@@ -147,7 +147,7 @@ globalThis.BARRIO = (() => {
   const MOTIVOS = ['Es para mi suegra, que todo lo regresa', 'Perdí una apuesta', 'Es para tapar un hoyo de la pared', 'Quiero que mi compadre se muera de envidia', 'Se lo prometí a San Judas', 'Es la tarea de mi hijo. Se la dejaron hace un mes y hoy me avisó', 'Me lo recetó el doctor. Bueno, un señor de bata', 'Lo soñé tres noches seguidas', 'Es para pedir perdón. No pregunte',
     'Ya anduve presumiendo y todavía no tengo nada', 'Le rompí algo a mi mamá y no se ha dado cuenta', 'Es para una boda. No la mía, gracias a Dios', 'Voy a impresionar a alguien que ni sabe que existo', 'Mi psicóloga dice que me lo merezco', 'Es para el cumpleaños del jefe. Que no parezca caro, pero que se note', 'Es nada más por el gusto'];
   // motivos que a alguien no le quedan
-  const NO_VA = { cura: /suegra|mi hijo|impresionar/, monja: /suegra|mi hijo|impresionar/, chamaco: /suegra|mi hijo|jefe/, quinceanera: /suegra|mi hijo|jefe/, novia: /suegra|mi hijo|boda/, maestra: /suegra|mi hijo|boda/, relojero: /suegra|mi hijo|boda/, abuela: /suegra|mi hijo|mi mamá|jefe/, abuelo: /mi hijo|mi mamá|jefe/, viejito: /suegra|mi hijo|mi mamá|jefe/, llorona: /suegra|mi hijo|jefe|gracias a Dios/, chaneque: /suegra|mi hijo|jefe|gracias a Dios/, ajolote: /suegra|mi hijo|jefe|gracias a Dios/ };
+  const NO_VA = { cura: /suegra|mi hijo|impresionar/, monja: /suegra|mi hijo|impresionar/, chamaco: /suegra|mi hijo|jefe/, quinceanera: /suegra|mi hijo|jefe/, novia: /suegra|mi hijo|boda/, maestra: /suegra|mi hijo|boda/, marifer: /suegra|mi hijo|boda|psicóloga/, relojero: /suegra|mi hijo|boda/, abuela: /suegra|mi hijo|mi mamá|jefe/, abuelo: /mi hijo|mi mamá|jefe/, viejito: /suegra|mi hijo|mi mamá|jefe/, llorona: /suegra|mi hijo|jefe|gracias a Dios/, chaneque: /suegra|mi hijo|jefe|gracias a Dios/, ajolote: /suegra|mi hijo|jefe|gracias a Dios/ };
   for (const dios of ['tlaloc', 'quetzalcoatl', 'ehecatl', 'huitzilopochtli', 'xochiquetzal']) NO_VA[dios] = /suegra|mi hijo|jefe|San Judas|gracias a Dios|doctor/;
   const cuidado = t => /^(tele(?= |$)|(?!tequila)\S+a(?= |$))/i.test(t) ? 'cuidada' : /^\S+as(?= |$)/i.test(t) ? 'cuidadas' : /^\S+(o|e|i)s(?= |$)/i.test(t) ? 'cuidados' : 'cuidado';
   const gen = e => e.tipo ? cuidado(D.TIPO[e.tipo].nombres[1]) : /^una /.test(PIDE[e.cat]) ? 'cuidada' : 'cuidado', lo = e => ({ cuidada: 'la', cuidadas: 'las', cuidados: 'los' })[gen(e)] || 'lo';
@@ -173,7 +173,7 @@ globalThis.BARRIO = (() => {
   const pagoDe = (e, it) => M.redondear(Math.min(e.tope || 1e12, M.valorAparente(it) * Math.max(1, M.modaDe(D.TIPO[it.tipo].cat)) * e.k) * (e.ant ? 0.85 : 1));
   function entregar(encId, itemId) {
     const e = activos().find(x => x.id === encId), it = M.buscar(itemId); if (!e || !it || !cumple(e, it)) return null;
-    const c = M.persona(e.cara), n = M.suj(GE.P[e.cara].n);
+    const c = M.persona(e.cara), n = mayus(M.suj(GE.P[e.cara].n));
     if (it.falso) {
       it.falsoSabido = true; S().stats.falsosVistos++;
       if (M.prob(0.6)) { M.cambiarRep(-4); M.relacion(c, -1, 'falso'); return { mal: true, t: `${n} la voltea, la huele y te la regresa: es pirata. Todavía puedes conseguirle otra.` }; }
@@ -188,7 +188,7 @@ globalThis.BARRIO = (() => {
     viejos.forEach(e => { const c = M.persona(e.cara); M.relacion(c, -1); M.cambiarRep(e.ant ? -5 : -2); B().enc.mal++; aviso(`Se venció el encargo ${M.de(GE.P[e.cara].n)}. Se fue sin despedirse${e.ant ? ', y con justa razón: te había dejado anticipo' : ''}.`, 'mal'); });
     if (viejos.length) B().enc.l = activos().filter(e => !viejos.includes(e));
     activos().filter(e => e.vence === S().dia).forEach(e => aviso(`Hoy se vence el encargo ${M.de(GE.P[e.cara].n)}: ${describe(e)}.`, 'mal'));
-    const listos = activos().filter(e => sirven(e).length); if (listos.length) aviso(listos.length === 1 ? `Ya tienes lo que te encargó ${GE.P[listos[0].cara].n}. Entrégalo antes de abrir.` : `Ya puedes entregar ${listos.length} encargos.`, 'bien');
+    const listos = activos().filter(e => sirven(e).length); if (listos.length) aviso(listos.length === 1 ? `Ya tienes lo que te encargó ${M.art(GE.P[listos[0].cara].n)}. Entrégalo antes de abrir.` : `Ya puedes entregar ${listos.length} encargos.`, 'bien');
   }
   /** ¿Hoy alguien viene a pedir algo? */
   const tocaEncargo = () => S().dia >= 4 && activos().filter(e => !e.esp).length < 3 && S().dia - B().enc.ult >= (B().enc.ok ? 2 : 1) && M.prob(S().dia <= 6 ? 0.7 : 0.4);
