@@ -14,7 +14,7 @@
 
   const U = { modo: 'titulo', tab: 'almacen', sel: null, oferta: 0, saludo: '', frase: '', gesto: '', animo: 'normal', ido: false, res: null, ranura: 1, lote: [], dijo: '', menu: false, vitrina: false, loc: null, est: null, lam: null, pag: null, ganado: null, cine: '', habla: false, seguro: '', fin: '', dicho: null, poner: null, vol: null, epi: false };
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let reloj = null, visto = 0;
+  let reloj = null, visto = 0, pintadas = 0, pinto = 0;
 
   /* ---------- guardado ---------- */
   const llave = n => `colmillo-${n}`;
@@ -247,7 +247,7 @@
       if (!s.inv.length) return `<div class="aviso-t"><h2>La bodega está pelona</h2><p>Compra algo hoy: sin mercancía, nadie tiene qué comprarte. Ni el gato se quedó.</p></div>`;
       const tr = (que, t, quien) => { const e = M.libreDe(quien), hay = M.empleado(quien); const no = !hay ? `Contrata un ${D.EMPLEADOS[quien].n.toLowerCase()}` : !e ? 'Está ocupado' : it.empeno ? 'Está empeñado' : it.trabajo ? 'Ya está en trabajo' : que === 'restaurar' && it.estado === 4 ? 'Ya está impecable' : que === 'peritar' && it.valorSabido ? 'Ya sabes su valor' : que === 'falsificar' && (it.props.length > 1 || it.historiaFalsa || it.replica) ? 'No se le puede agregar' : s.efectivo < M.costoTrabajo(que, it) ? 'No te alcanza' : ''; return boton('trabajo', `${t} (${c$(M.costoTrabajo(que, it))})`, { x: `${que},${it.id}`, cls: 'chico', off: !!no, por: no }); };
       const limpia = () => { const c = M.costoLimpia(it), no = !M.empleado('hipnotista') ? 'Contrata un curandero' : it.empeno ? 'Está empeñado' : it.trabajo ? 'Está en trabajo' : s.efectivo < c ? 'No te alcanza' : ''; return boton('limpiar', `Hacerle una limpia (${c$(c)})`, { x: it.id, cls: 'chico', off: !!no, por: no }); };
-      const caben = Math.max(M.tienda().inv, s.inv.length), col = caben <= 9 ? 3 : caben <= 12 ? 4 : caben <= 20 ? 5 : 6;   // las casillas llenan la pared, sean seis o treinta
+      const caben = Math.max(M.tienda().inv, s.inv.length), col = caben <= 9 ? 3 : caben <= 12 || caben === 16 ? 4 : caben <= 20 ? 5 : 6;   // las casillas llenan la pared, sean seis o treinta
       return `<div class="inv"><div><h2>Bodega <small>${s.inv.length} de ${M.tienda().inv}</small></h2><div class="rejilla casillero" style="--c:${col};--f:${Math.ceil(caben / col)}">${s.inv.map(i => celda(i, 'sel', i === it)).join('')}${'<div class="celda vacia"></div>'.repeat(Math.max(0, Math.min(vac, 30)))}</div></div>
       <div class="detalle rollo">${fichaObjeto(it)}
       ${it.empeno ? `<p class="costo">Prestaste ${$(it.empeno.monto)}. Si vuelven a más tardar el día ${it.empeno.vence}, te pagan ${$(it.empeno.pago)}; si no, es tuyo.</p>` : ''}
@@ -350,7 +350,7 @@
   const llueve = () => U.modo === 'dia' && !!S()?.hoy?.visita?.neg?.escampo && !U.ido;
   const aire = k => k ? `<div class="aire a-${k}">${Array.from({ length: 20 }, (_, i) => `<i style="left:${(i * 37 + 3) % 100}%;top:${(i * 53) % 90}%;animation-delay:-${(i * 1.37 % 9).toFixed(2)}s;--k:${(.6 + i * 7 % 9 / 10).toFixed(2)}"></i>`).join('')}</div>` : '';
   /** Lo que hay sobre el mostrador: entre más raro, más escándalo. */
-  const enMostrador = (it, tuya) => { const b = O.brillo(it); return `<div class="mostrador m${b} ${U.nuevo ? 'cae' : ''}" style="--r:${tono(it)}">${b >= 4 ? '<i class="rayos"></i>' : ''}${O.pieza(it, '', true)}${tuya ? '<i class="precio-t"></i>' : ''}${b >= 2 ? `<b class="liston">${rareza(it)}</b>` : ''}</div>`; };
+  const enMostrador = (it, tuya, va) => { const b = O.brillo(it); return `<div class="mostrador m${b} ${va ? 'va' : U.nuevo ? 'cae' : ''}" style="--r:${tono(it)}">${b >= 4 ? '<i class="rayos"></i>' : ''}${O.pieza(it, '', true)}${tuya ? '<i class="precio-t"></i>' : ''}${b >= 2 ? `<b class="liston">${rareza(it)}</b>` : ''}</div>`; };
   /** Para que se note el trato de un vistazo: viene a vender con su bolsa del mandado, a comprar con sus billetes o a empeñar con su boleta. */
   const TRATO = { compra: ['Compras', 'mandado'], venta: ['Vendes', 'fajo'], empeno: ['Prestas', 'boleta'] };
   const loQueTrae = modo => `<img class="trae ${U.nuevo ? 'cae' : ''}" src="arte/mueble/u-${TRATO[modo][1]}.webp" alt="">`;
@@ -371,7 +371,8 @@
         ${n?.prisa && n.estado === 'abierto' ? '<div class="rasgo prisa"><b>Hora pico</b><span>Va de pasada: si tu primera oferta es justa, la acepta.</span></div>' : ''}${gustos?.length ? `<p class="materia">Le gusta: ${M.junta(gustos)}</p>` : ''}
         ${c.sabidos.map(r => `<div class="rasgo"><b>${mania(r, cara)}</b><span><em>${D.RASGOS[r].d}</em> ${D.RASGOS[r].tip}</span></div>`).join('')}${ocultos ? `<div class="rasgo oculto"><b>¿?</b><span>${c.sabidos.length ? 'Esconde algo más.' : `No logras leer a ${ella(cara) ? 'esta clienta' : 'este cliente'}.`} Súbele a tu malicia.</span></div>` : ''}</div>`;
       der = fichaObjeto(it, v.tipo === 'cliente' && n.modo === 'venta', v.tipo === 'cliente' && n.modo === 'compra');
-      obj = (U.ido || n?.estado === 'roto' ? '' : loQueTrae(v.tipo === 'rescate' ? 'empeno' : n.modo)) + enMostrador(it, v.tipo === 'cliente' && n.modo === 'venta' && n.estado !== 'trato');
+      const va = U.ido && v.tipo === 'cliente' && n.modo !== 'venta';   // si no hubo trato, se lleva lo que trajo
+      obj = (U.ido || n?.estado === 'roto' ? '' : loQueTrae(v.tipo === 'rescate' ? 'empeno' : n.modo)) + (va && U.gesto !== 'sale' ? '' : enMostrador(it, v.tipo === 'cliente' && n.modo === 'venta' && n.estado !== 'trato', va));
       if (v.tipo === 'rescate') abajo = U.res ? `<div class="resultado empeno"><p>${U.res}</p>${boton('sigue', 'Siguiente cliente', { cls: 'pri' })}</div>` : `<div class="resultado empeno"><p>Viene a recuperar su empeño. Le prestaste ${$(it.empeno.monto)}.</p>${boton('cobrar', `Cobrar ${$(it.empeno.pago)} y devolverlo`, { cls: 'pri' })}</div>`;
       else {
         const p = M.limitar(n.pac / n.pac0, 0, 1);
@@ -502,9 +503,10 @@
   const PANTALLAS = { titulo: pTitulo, lamina: pLamina, estreno: pEstreno, manana: pManana, dia: pDia, cierre: pCierre, mictlan: pMictlan, final: pFinal, loteria: () => UB.pLoteria() };
   /** Lo que se recorre con la rueda o con el dedo. Al repintar se queda donde iba, salvo que ahora enseñe otra cosa (otra pieza, otro local). */
   const ruedan = () => [...$c.querySelectorAll(CEL.ruedan || '#hoja, #hoja .rollo, .ven-c, .lista-l')].map((e, i) => [e, i + (e.matches('.detalle, .ficha, .ver-l, .dato, .der') ? e.querySelector('h2, b')?.textContent : '')]);
-  /** En el celular la ficha usa el lugar que haya: el retrato va lo más grande que quepa y, si no alcanza, se quita para que se lea todo sin rodar. */
+  /** La ficha usa el lugar que haya: el retrato va lo más grande que quepa y, si no alcanza, se va apretando (data-t, de 0 a 4) hasta que se lea todo sin rodar. En el celular hasta se quita el retrato. */
   function fichas() {
     for (const f of $c.querySelectorAll(':is(.detalle, .sub-izq) > .ficha')) { const r = f.closest('.sub-izq') || f; for (let i = 0; i < 5; i++) { f.dataset.t = i; if (r.scrollHeight <= r.clientHeight + 1) break; } }
+    const v = !CEL.si && q('.chamba .rollo'); for (let i = 0; v && i < 4; i++) { v.dataset.t = i; if (v.scrollHeight <= v.clientHeight + 1) break; }   // los cuatro volantes de «Buscan chamba», también con letra más ancha que la del juego
   }
   /** En el celular el periódico va en dos planas y se acomoda para que quepa sin rodar: a la izquierda el titular, los avisos que alcancen y dónde te pones; a la derecha los demás avisos y la foto. Si no alcanza, la foto se quita y todo se reparte parejo. Con poco que contar, el titular crece. */
   function planas() {
@@ -525,16 +527,17 @@
     const [a, b] = [0, 1].map(() => document.createElement('div')); a.append(...L.slice(0, k)); b.append(...L.slice(k)); c.replaceChildren(a, b);
   }
   function pintar() {
-    const ys = new Map(ruedan().map(([e, k]) => [k, e.scrollTop])), mx = q('.mano')?.scrollLeft, antes = visto, foco = document.activeElement, tecla = foco?.dataset?.a && $c.contains(foco) && foco.matches(':focus-visible') ? [foco.dataset.a, foco.dataset.x] : null;
+    pintadas++; const ys = new Map(ruedan().map(([e, k]) => [k, e.scrollTop])), mx = q('.mano')?.scrollLeft, antes = visto, foco = document.activeElement, tecla = foco?.dataset?.a && $c.contains(foco) && foco.matches(':focus-visible') ? [foco.dataset.a, foco.dataset.x] : null;
     $e.className = U.modo; $e.dataset.t = S() ? M.tienda().arte : 0;
     $c.innerHTML = M.como(PANTALLAS[U.modo]() + (U.menu ? pMenu() : '')).replace(/(\d) %/g, '$1\u00a0%');   // que «8 %» no se parta en dos renglones
     if (U.mismaTab) ruedan().forEach(([e, k]) => { if (ys.get(k)) e.scrollTop = ys.get(k); }); if (mx && q('.mano')) q('.mano').scrollLeft = mx;
     { const l = q('.lista-l'), o = l?.querySelector('.on'); if (o && (o.offsetTop < l.scrollTop || o.offsetTop + o.offsetHeight > l.scrollTop + l.clientHeight)) l.scrollTop = o.offsetTop - (l.clientHeight - o.offsetHeight) / 2; }   // que se vea el local del que se está hablando
     $c.querySelectorAll('.junto .enc').forEach(e => e.classList.toggle('apretado', e.scrollHeight > e.clientHeight + 1));   // con letra más ancha que la del juego un pedido largo no cabía
-    const se = q('.sello'), gl = q('.globo'); if (se && gl && !CEL.si) se.style.top = Math.max(300, gl.offsetTop + gl.offsetHeight + 12) + 'px';   // el sello no tapa lo que están diciendo (en el celular lo acomoda celular.js)
-    if (CEL.si) { planas(); fichas(); gaceta(); } if (S()) adelanta();
+    const gl = q('.globo'), ab = s => { const e = q(s); if (e && gl && !CEL.si) e.style.top = Math.max(s === '.sello' ? 300 : 292, gl.offsetTop + gl.offsetHeight + 12) + 'px'; }; ab('.sello'); ab('#capa > .consejo.flota');   // ni el sello ni el consejo tapan lo que están diciendo (en el celular los acomoda celular.js)
+    if (CEL.si) planas(); fichas(); if (CEL.si) gaceta(); if (S()) adelanta();
     const fo = q('.periodico .foto'), pe = q('.periodico'), av = q('.periodico .avisos'); if (fo && !CEL.si && fo.clientHeight < 112) fo.remove();   // con muchas noticias la foto quedaba aplastada: mejor no sale
     if (pe && !CEL.si) ['.nota', 'h2 + p'].forEach((x, i) => { if (pe.scrollHeight > pe.clientHeight + 1 || !i && av && av.scrollHeight > av.clientHeight + 1) q('.periodico ' + x)?.remove(); });   // y si ni así cabe, se van la nota chica y la bajada: el botón de abrir siempre se ve
+    for (let v = [...$c.querySelectorAll('.velo:not(.claro)')].at(-1); v && v !== $c; v = v.parentElement) for (const h of v.parentElement.children) if (h !== v) h.inert = true;   // lo que queda atrás de una ventana no se alcanza, ni con el teclado
     if (tecla) {   // con teclado, el foco se queda en el mismo botón; si ya no está, pasa al principal
       const z = [...$c.querySelectorAll('.velo')].at(-1) || $c, l = [...z.querySelectorAll('[data-a]:not([disabled])')].filter(b => b.tagName === 'BUTTON');
       (l.find(b => b.dataset.a === tecla[0] && b.dataset.x === tecla[1]) || l.find(b => b.dataset.a === tecla[0]) || l.find(b => b.matches('.pri')) || l[0])?.focus({ preventScroll: true, focusVisible: true });
@@ -543,6 +546,7 @@
     const reino = U.modo === 'lamina' && clave.match(/tienda\/(tlalocan|sol)/)?.[1];   // en la escena de un reino ya se oye el reino; en la Línea 13, nada más el tambor
     A.ambiente(clave === 'mictlan' || clave === 'lugar/anden' ? 'mictlan' : U.modo, reino || (S() ? M.tienda().f : 'barrio'), llueve());
     if (S() && q('#caja') && antes !== S().efectivo && antes) contar(antes, S().efectivo);
+    pinto = Infinity; requestAnimationFrame(() => requestAnimationFrame(() => { pinto = performance.now(); }));   // cuándo se vio de veras la pantalla nueva
   }
   function contar(a, b) {
     const n = q('#caja'); if (!n) return; const t0 = performance.now();
@@ -779,9 +783,18 @@
     if (w) w.outerHTML = UB.botonVolado();
   }
 
+  /* Un doble clic no toma dos decisiones: si el primero ya cambió la pantalla, el segundo cae en un botón que todavía no lees. Lo que nada más se hojea sí se puede de corrido; borrar y despedir piden más calma. */
+  let ult = null, toque = null; const LIBRE = /^(pagina|mes|tab|sub|sel|dato|loc|ran|nada|lotOtra|pujar|vendida|pideMas|retira|siguePieza)$/, CALMA = /^(borrar|despedir)$/;   // la subasta tiene su propio cuidado: deprisa()
+  addEventListener('click', ev => {
+    toque = null; if (!ev.isTrusted || !ev.detail) return; const c = { t: ev.timeStamp, x: ev.clientX, y: ev.clientY, n: pintadas };
+    if (ult && ult.n !== c.n && Math.hypot(c.x - ult.x, c.y - ult.y) < 24) toque = { va: c.t - ult.t, visto: c.t - pinto }; if (!deMas('')) ult = c;
+  }, true);
+  /** ¿Es el segundo de un doble clic? También si la pantalla tardó en salir y apenas la estás viendo. */
+  const deMas = a => !!toque && !LIBRE.test(a) && (toque.va < (CALMA.test(a) ? 700 : 330) || toque.va < 900 && toque.visto < 150);
   $e.addEventListener('click', ev => {
-    const b = ev.target.closest('[data-a]'); if (!b || b.disabled || !$e.contains(b)) return;
-    ev.stopPropagation(); ACC[b.dataset.a]?.(b.dataset.x);
+    const b = ev.target.closest('[data-a]'), a = b?.dataset.a; if (U.borrar && a !== 'borrar') { U.borrar = null; if (!b) return pintar(); }   // el «¿Seguro?» se quita si haces otra cosa
+    if (!b || b.disabled || !$e.contains(b)) return;
+    ev.stopPropagation(); if (!deMas(a)) ACC[a]?.(b.dataset.x);
   });
   document.addEventListener('dragstart', ev => ev.preventDefault());   // si el ratón se movía tantito al dar clic en una pestaña, el navegador se ponía a arrastrar el dibujo y el clic se perdía
   document.addEventListener('contextmenu', ev => { if (!ev.target.closest('input')) ev.preventDefault(); });   // ni el botón derecho ni dejar el dedo puesto sacan el menú de «guardar imagen»
@@ -793,6 +806,7 @@
   });
   $e.addEventListener('focusout', ev => { if (ev.target.id === 'monto' && ev.target.isConnected) ev.target.value = $(U.oferta); });   // si escribiste de más o de menos, queda lo que de veras vas a ofrecer
   addEventListener('keydown', ev => {
+    if (ev.repeat && /^(Enter| |Escape)$/.test(ev.key) && !ev.target.matches?.('input:not([type=range]), [data-a=menos], [data-a=mas]')) return ev.preventDefault();   // tampoco dejar apretada la tecla
     if (ev.key === 'Escape') { if (U.vitrina) ACC.cierraVitrina(); else if (U.vol?.paso === 'pide') ACC.volNo(); else if (U.crear) ACC.cancelar(); else if (U.seguro) ACC.mejorNo(); else if (U.modo !== 'titulo' && U.modo !== 'final') ACC.menu(); }
     if (ev.key === 'Enter' && !U.menu && !U.vitrina && !U.vol && document.activeElement?.tagName !== 'BUTTON') {
       if (U.modo === 'dia') { ev.preventDefault(); (q('.regateo') ? q('[data-a=ofertar]') : q('.barra-baja .pri'))?.click(); }

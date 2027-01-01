@@ -125,7 +125,7 @@ globalThis.PANTALLAS_BARRIO = u => {
     const fila = e => {
       const E = B.ESTILOS[e], tiene = B.tieneDeco(r, e), usa = d.usa[r] === e, p = B.PIEZAS[e][r], c = E ? B.costoDeco(r, e) : 0, cerrado = E && s.tienda < E.nivel;
       const t = usa ? 'Quitar' : tiene ? 'Poner' : `Comprar (${c$(c)})`, no = tiene ? '' : cerrado ? `Desde ${NIVEL(E.nivel)}` : s.efectivo < c ? 'No te alcanza' : '';
-      return `<div class="pza ${usa ? 'on' : ''} ${cerrado && !tiene ? 'cerrada' : ''}" style="--e:${E?.c || '#ffc531'}"><img src="arte/adornos/${r}-${e}.webp" alt=""><p><b>${p[0]}</b>${p[1]}</p><em>${R.d(B.valorDeco(r, e))}</em>${boton('decora', t, { x: `${r},${e}`, cls: usa ? 'chico sec' : 'chico', off: !!no, por: no })}</div>`;
+      return `<div class="pza ${usa ? 'on' : ''} ${cerrado && !tiene ? 'cerrada' : ''}"><img src="arte/adornos/${r}-${e}.webp" alt=""><p><b>${p[0]}</b>${p[1]}</p><em>${R.d(B.valorDeco(r, e))}</em>${boton('decora', t, { x: `${r},${e}`, cls: usa ? 'chico sec' : 'chico', off: !!no, por: no })}</div>`;
     };
     return `<div class="decora"><div class="dec-izq"><div class="previa"><div class="esc">${L.tienda(M.tienda().arte)}${L.adornos(d.usa)}</div></div>
         <div class="ranuras-d">${Object.entries(B.RANURAS).map(([k, x]) => `<button class="${k === r ? 'on' : ''}" data-a="ran" data-x="${k}"><b>${x.n}</b><span>${d.usa[k] ? B.PIEZAS[d.usa[k]][k][0] : 'Vacío'}</span></button>`).join('')}</div>
@@ -148,7 +148,7 @@ globalThis.PANTALLAS_BARRIO = u => {
 
   /* ---------- volados ---------- */
   const botonVolado = () => { const p = B.puedeVolado(U.oferta); return p ? boton('volado', `¿Un volado?<small>${p === 'ok' ? `${Math.round(B.pVolado() * 100)} % de ganar` : p}</small>`, { cls: 'chico volado', off: p !== 'ok' }) : ''; };
-  const moneda = (lado, cls) => `<span class="moneda ${cls} ${lado}"><img src="arte/adornos/moneda-aguila.webp" alt=""><img src="arte/adornos/moneda-sol.webp" alt=""></span>`;
+  const moneda = (lado, cls) => `<span class="moneda ${cls} ${lado}"><i></i><i></i><i></i><img src="arte/adornos/moneda-aguila.webp" alt=""><img src="arte/adornos/moneda-sol.webp" alt=""></span>`;
   function pVolado() {
     const v = U.vol, tu = $(U.oferta), su = v?.paso === 'pide' ? $(B.siPierdes(U.oferta)) : ''; if (!v) return '';
     return `<div class="velo vol-velo"><div class="papel volada">${moneda(v.cae || 'aguila', v.paso)}<div>${v.paso === 'pide' ? `<h2>¿Águila o sol?</h2><p>Si ganas, se cierra en <b>${tu}</b>. Si pierdes, en <b>${su}</b>, y sin hacer caras.</p><div class="fila izq">${boton('echar', 'Águila', { x: 'aguila', cls: 'pri' })}${boton('echar', 'Sol', { x: 'sol' })}${boton('volNo', 'Mejor no', { cls: 'sec chico' })}</div>`

@@ -10,7 +10,7 @@ globalThis.CEL = (() => {
   if (!si) return { si, toca };
   raiz.classList.add('movil'); if (navigator.standalone || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || pide?.includes('puesto')) raiz.classList.add('puesto');   // abierto desde su icono
   const sonda = document.createElement('i'); sonda.className = 'sonda'; document.body.append(sonda);
-  const aviso = document.createElement('div'); aviso.className = 'gira'; aviso.innerHTML = '<i></i><b>Acuesta el celular</b><span>El mostrador no cabe parado. Si no gira la pantalla, quítale el bloqueo de giro.</span>'; document.body.append(aviso);
+  const aviso = document.createElement('div'); aviso.className = 'acuesta'; aviso.innerHTML = '<i></i><b>Acuesta el celular</b><span>El mostrador no cabe parado. Si no gira la pantalla, quítale el bloqueo de giro.</span>'; document.body.append(aviso);
   /** Lo que tapan la cámara y la rayita de abajo, en pixeles de pantalla. */
   const orillas = () => { if (pide) return pide.split(',').map(n => parseFloat(n) || 0); const c = getComputedStyle(sonda); return [c.paddingLeft, c.paddingRight, c.paddingBottom].map(parseFloat); };
   /** El escenario mide al menos 960 × 480 libres; de ahí crece a lo ancho o a lo alto, según el celular. La escena llega hasta la orilla de abajo, también detrás de la rayita. */

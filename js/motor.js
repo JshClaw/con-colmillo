@@ -227,17 +227,14 @@ globalThis.MOTOR = (() => {
   }
   const modaDe = cat => S.moda.filter(m => m.cat === cat).reduce((a, m) => a * m.mult, 1);
 
-  /** Lo que tú crees que vale. Mientras más competencia, más cerrado el rango. */
+  /** Cuánto le puedes fallar al cálculo. Mientras más competencia, menos. */
+  const yerro = it => it.valorSabido ? 0 : it.afinado ? 0.06 : 0.40 * (1 - Math.min(12, hab('competencia')) / 13) + 0.04;
+  /** Lo que tú crees que vale, sin contar la moda. De aquí salen la ficha, el sello de ganga y tu patrimonio: cuando usaban el valor de verdad, delataban lo pirata. */
+  const creido = it => it.valorSabido ? valorReal(it) : valorAparente(it) * (it.falso && it.falsoSabido ? 0.1 : 1) * (1 + it.ruido * yerro(it) * 0.75);
+  /** Lo mismo, pero hoy, con la moda, y de cuánto a cuánto. */
   function estimar(it) {
-    const moda = modaDe(D.TIPO[it.tipo].cat);
-    if (it.valorSabido) {
-      const v = redondear(valorReal(it) * moda);
-      return { min: v, max: v, centro: v, exacto: true };
-    }
-    const base = valorAparente(it) * moda * (it.falso && it.falsoSabido ? 0.1 : 1);
-    const err = it.afinado ? 0.06 : 0.40 * (1 - Math.min(12, hab('competencia')) / 13) + 0.04;
-    const centro = base * (1 + it.ruido * err * 0.75);
-    return { min: redondear(centro * (1 - err)), max: redondear(centro * (1 + err)), centro: redondear(centro), exacto: false };
+    const v = creido(it) * modaDe(D.TIPO[it.tipo].cat), e = yerro(it);
+    return { min: redondear(v * (1 - e)), max: redondear(v * (1 + e)), centro: redondear(v), exacto: !!it.valorSabido };
   }
   function examinar(it) {
     const p = hab('percepcion');
@@ -435,8 +432,8 @@ globalThis.MOTOR = (() => {
       S.efectivo -= precio; h.compras += precio; S.stats.compras++;
       it.costo = precio; it.dia = S.dia; S.inv.push(it); catalogar(it);
       if (it.magia) guardarMagia(it);
-      if (!it.falso && precio < valorReal(it) * 0.5) { S.stats.gangas++; r.ganga = true; }
-      if (it.hallazgo && !it.falso) { S.enc.f.hallazgo = true; r.hallazgo = true; }
+      r.ganga = precio < creido(it) * 0.5; r.hallazgo = !!it.hallazgo && !(it.falso && it.falsoSabido);   // el sello dice lo que tú crees; los logros cuentan solo lo que es cierto
+      if (!it.falso) { if (precio < valorReal(it) * 0.5) S.stats.gangas++; if (it.hallazgo) S.enc.f.hallazgo = true; }
       relacion(c, contento ? 1 : 0, contento ? 'bien' : c.recuerdo);
     } else if (n.modo === 'empeno') {
       S.efectivo -= precio; h.compras += precio;
@@ -468,7 +465,7 @@ globalThis.MOTOR = (() => {
   }
   function hipnotizar() {
     const e = empleado('hipnotista'), v = S.hoy.visita;
-    if (!e || e.usos <= 0 || v?.tipo !== 'cliente') return false;
+    if (!e || e.usos <= 0 || v?.tipo !== 'cliente' || v.neg.estado !== 'abierto') return false;
     e.usos--; S.enc.f.hipnosis = true;
     if (v.neg.otro) S.hoy.familia = false;   // si con este ya te tocaba mejor precio, te sigue tocando
     v.neg = familia(abrirTrato(v.neg.modo, v.item, cliente(v.cliente), true));
@@ -565,16 +562,16 @@ globalThis.MOTOR = (() => {
   function cerrarDia() {
     S.fase = 'cierre';
     const res = { ...S.hoy.cuenta, dia: S.dia, notas: [], factura: null, logros: [] };
-    // ratas y rateros
+    // ratas y rateros. Con la cortina abajo por semanas no pasa nada: nadie te avisaría
     const noche = (t, tipo = 'mal') => res.notas.push({ t, tipo });
-    if (S.dia >= 8 && !ventaja('casona') && !empleado('guardia') && !BA()?.bonos().robo && prob(0.022)) {
+    if (!S.descanso && S.dia >= 8 && !ventaja('casona') && !empleado('guardia') && !BA()?.bonos().robo && prob(0.022)) {
       const op = libres();
       if (op.length) { const it = elegir(op); quitar(it.id); noche(`Entraron a robar y se llevaron: ${nombreObjeto(it)}. Un cadenero lo habría evitado.`); }
     }
     const antes = S.efectivo; if (!S.descanso) embrujos(noche); res.otros += S.efectivo - antes;
     res.semana = BA()?.noche(noche);
     // la policía huele lo robado
-    if (S.inv.some(i => i.robado && S.dia - i.dia >= 2) && !S.enc.pend.some(p => p.id === 'cateo') && prob(0.16)) programar('cateo', 1);
+    if (!S.descanso && S.inv.some(i => i.robado && S.dia - i.dia >= 2) && !S.enc.pend.some(p => p.id === 'cateo') && prob(0.16)) programar('cateo', 1);
     if (S.dia % 7 === 0) res.factura = factura();
     S.historial.push(Math.round(patrimonio()));
     res.logros = revisarLogros();
@@ -824,7 +821,7 @@ globalThis.MOTOR = (() => {
     S.efectivo -= l.costo; S.lujos.push(id); return true;
   }
   function patrimonio() {
-    return S.efectivo + S.inv.reduce((a, i) => a + (i.empeno ? i.empeno.monto : valorReal(i)), 0)
+    return S.efectivo + S.inv.reduce((a, i) => a + (i.empeno ? i.empeno.monto : creido(i)), 0)
       + tienda().costo * R.recuperaTienda + S.lujos.reduce((a, id) => a + D.LUJOS.find(l => l.id === id).costo, 0)
       + S.inversiones.reduce((a, i) => a + i.monto, 0) + (S.reliquia === 'guardada' ? 3000000 : 0) + (BA()?.vale() || 0) - deuda();
   }
@@ -977,7 +974,7 @@ globalThis.MOTOR = (() => {
   function revisarLogros() {
     const nuevos = [], x = S.stats, f = S.enc.f;
     const dar = (id, c) => { if (c && !S.logros[id]) { S.logros[id] = S.dia; nuevos.push(id); } };
-    const rarMax = Math.max(-1, ...S.inv.filter(i => !i.falso).map(i => i.rareza));
+    const rarMax = Math.max(-1, ...S.inv.filter(i => !i.falso && !i.magia).map(i => i.rareza), ...Object.values(S.bar.vit).flat().map(p => p.r));   // los mágicos tienen su propio logro; lo que ya está en la vitrina también cuenta
     dar('primera_venta', x.ventas >= 1); dar('ganga', x.gangas >= 1); dar('ganga5', x.gangas >= 25);
     dar('doble', f.doble); dar('x10', f.x10); dar('semana', x.semanas >= 1); dar('mes', S.dia >= 28);
     dar('ventas50', x.ventas >= 50); dar('ventas200', x.ventas >= 200);
@@ -1012,7 +1009,7 @@ globalThis.MOTOR = (() => {
   return {
     nueva, cargar, estado, dif, azar, entre, entero, prob, elegir, redondear, limitar, dinero, corto,
     art, de, al, suj, junta, tienda, semana, diaSemana, hab, bono, fama, reputacion, cambiarRep, empleado, libreDe,
-    genObjeto, objetoMagico, falta, mag, malo, maldito, limpiar, costoLimpia, ventaja, media, interes, comision, llego, estoy, enReino, canal, aqui, como, sabeDe, proximo, localDe, persona, conocidos, leGusta, abrirTrato, nombreObjeto, valorReal, valorAparente, estimar, modaDe, buscar, libres, quitar, espacio, catalogar, ESC,
+    genObjeto, objetoMagico, falta, mag, malo, maldito, limpiar, costoLimpia, ventaja, media, interes, comision, llego, estoy, enReino, canal, aqui, como, sabeDe, proximo, localDe, persona, conocidos, leGusta, abrirTrato, nombreObjeto, valorReal, valorAparente, creido, estimar, modaDe, buscar, libres, quitar, espacio, catalogar, ESC,
     tiposDeAqui, cliente, relacion, cerrar, ofertar, aceptar, rechazar, hipnotizar, consultarExperto,
     correVoz, vozCorrida, vino, anotaVenta, programar, abrir, siguiente, cobrarEmpeno, cerrarDia, factura, pagarSemana, terminarDia, descansar, seguirInfinito,
     costoHab, subirHab, contratar, despedir, trabajo, costoTrabajo, costoViaje, mandarViaje, hacerReplica, reportarFalso, entregarRobado,

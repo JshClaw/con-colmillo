@@ -96,7 +96,11 @@ globalThis.SONIDO = (() => {
   /** El navegador solo permite sonar después del primer clic o tecla. */
   function abrir() { if (abierto) return; abierto = true; musica(); lecho(); setInterval(ronda, 1000); removeEventListener('pointerdown', abrir); removeEventListener('keydown', abrir); }
   addEventListener('pointerdown', abrir); addEventListener('keydown', abrir);
-  document.addEventListener('visibilitychange', () => { musica(); lecho(); if (document.hidden) seFue(); });
+  /** Al minimizar o cambiar de ventana se calla todo. Quien estaba hablando sigue en donde iba cuando regresas. */
+  document.addEventListener('visibilitychange', () => {
+    musica(); lecho(); if (!document.hidden) return hablando?.va && hablando.toca();
+    seFue(); hablando?.pause(); const a = afuera; afuera = null; if (a) fundir(a, 0, 300, () => a.pause());
+  });
 
   /* ---------- voces ---------- */
   function callar() { if (!hablando) return; const a = hablando; hablando = null; clearTimeout(a.t); fundir(a, 0, 90, () => a.pause()); equilibra(500); }
@@ -108,7 +112,8 @@ globalThis.SONIDO = (() => {
     callar(); const a = hablando = suena(`audio/voz/${n}.ogg`); a.volume = vol(v); if (tono !== 1) { a.preservesPitch = false; a.playbackRate = tono; }
     const fin = () => { if (hablando !== a) return; hablando = null; a.sigue ? decir(...a.sigue) : equilibra(700); };
     a.addEventListener('ended', fin); a.addEventListener('error', fin);
-    a.t = setTimeout(() => a.play().then(() => equilibra(180)).catch(fin), tarda); return true;
+    a.toca = () => a.play().then(() => equilibra(180)).catch(() => document.hidden || fin());
+    a.t = setTimeout(() => { a.va = true; if (!document.hidden) a.toca(); }, tarda); return true;
   }
   /** «Mmm…»: tres por voz, con el tono un poco movido y nunca el mismo dos veces seguidas. */
   let ultimoMmm = 0;

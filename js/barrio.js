@@ -80,7 +80,7 @@ globalThis.BARRIO = (() => {
     const it = M.buscar(itemId), x = it && deSala(it.tipo);
     if (!it || !x || !faltaTipo(it.tipo) || it.empeno || it.trabajo || it.replica) return { ok: false, por: 'Ahora no se puede.' };
     if (it.falso) { if (!it.falsoSabido) { it.falsoSabido = true; S().stats.falsosVistos++; } return { ok: false, por: 'El gato la olió y estornudó: es pirata. Los recuerdos no aceptan copias.' }; }
-    (B().vit[x.id] ??= []).push({ t: it.tipo, r: it.rareza, v: Math.round(M.valorReal(it)) }); M.quitar(it.id);
+    (B().vit[x.id] ??= []).push({ t: it.tipo, r: it.rareza, v: Math.round(M.creido(it)) }); M.quitar(it.id);
     const ya = llena(x.id); if (ya) M.programar('rec_' + x.id, 1);
     return { ok: true, sala: x, llena: ya };
   }
@@ -185,7 +185,7 @@ globalThis.BARRIO = (() => {
   }
   function encargosAmanece(aviso) {
     const viejos = activos().filter(e => e.vence && e.vence < S().dia);
-    viejos.forEach(e => { const c = M.persona(e.cara); M.relacion(c, -1); M.cambiarRep(e.ant ? -5 : -2); B().enc.mal++; aviso(`Se venció el encargo ${M.de(GE.P[e.cara].n)}. Se fue sin despedirse${e.ant ? ', y con justa razón: te había dejado anticipo' : ''}.`, 'mal'); });
+    viejos.forEach(e => { const c = M.persona(e.cara); M.relacion(c, -1); M.cambiarRep(e.ant ? -5 : -2); B().enc.mal++; aviso(`Se venció el encargo ${M.de(GE.P[e.cara].n)}. ${M.elegir(['Se fue sin despedirse.', 'Lo consiguió en otro lado, y más barato.', 'Te esperó hasta que cerraste.', 'Borró tu nombre de su lista.', 'Dice que no hay problema, con cara de que sí.', 'Pasó, se asomó y se siguió de largo.'])}${e.ant ? ' Te había dejado anticipo, y eso se va a saber.' : ''}`, 'mal'); });
     if (viejos.length) B().enc.l = activos().filter(e => !viejos.includes(e));
     activos().filter(e => e.vence === S().dia).forEach(e => aviso(`Hoy se vence el encargo ${M.de(GE.P[e.cara].n)}: ${describe(e)}.`, 'mal'));
     const listos = activos().filter(e => sirven(e).length); if (listos.length) aviso(listos.length === 1 ? `Ya tienes lo que te encargó ${M.art(GE.P[listos[0].cara].n)}. Entrégalo antes de abrir.` : `Ya puedes entregar ${listos.length} encargos.`, 'bien');

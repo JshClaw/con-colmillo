@@ -28,7 +28,7 @@ globalThis.TIENDA = (() => {
     metro: () => pasa('tren', 'tren', 374, 180, 630, 273, -374, 0, 1376) + luces([[470, 78, 170, TUBO], [905, 78, 170, TUBO], [90, 96, 130, TUBO], [1290, 96, 130, TUBO]], 'foco') + polvo(10) + '<i class="tiembla"></i>',
     canal: () => pasa('bote', 'bote', 338, 200, 700, 262, 0, -10, 620) + '<i class="agua" style="left:345px;top:392px;width:690px;height:132px"></i><i class="bruma"></i><i class="bruma dos"></i>' + luces([[250, 178, 120], [1124, 178, 120]]) + monarcas([[230, 38, 9], [180, 46, 30]]),
     tlalocan: () => cajas('caida', [[792, 336, 136, 46], [338, 100, 56, 268], [1112, 106, 78, 272], [236, 130, 32, 250]]) + cajas('espuma', [[720, 366, 270, 56], [300, 356, 150, 44], [1080, 366, 150, 44]]) + cajas('onda', [[372, 432, 46, 12], [470, 410, 38, 10], [560, 446, 54, 14], [640, 412, 40, 10], [700, 486, 60, 16], [530, 500, 58, 15], [820, 436, 48, 12], [980, 422, 44, 11], [900, 504, 60, 15], [1000, 476, 54, 14], [430, 484, 56, 14], [760, 424, 40, 10]]) + '<i class="bruma"></i>' + regados('luciernaga', 9, 210, 520, 8) + lluvia(46),
-    sol: () => '<i class="rayos"></i>' + luces([[690, 212, 300, 'rgba(255,200,80,.3)']], 'foco') + colibries([[380, 250, .5, 17, 3], [860, 330, .42, 21, 11], [560, 380, .36, 25, 19]]) + polvo(22),
+    sol: () => '<i class="rayos-sol"></i>' + luces([[690, 212, 300, 'rgba(255,200,80,.3)']], 'foco') + colibries([[380, 250, .5, 17, 3], [860, 330, .42, 21, 11], [560, 380, .36, 25, 19]]) + polvo(22),
   };
   const foto = t => `<img src="arte/cosas/gato${t}-4.webp" alt="" draggable="false">`;
   const tienda = t => lienzo('tienda/' + t) + AIRE[t]();
